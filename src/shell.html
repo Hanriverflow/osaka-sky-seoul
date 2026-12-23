@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오사카에서 집으로 — 3D로 다시 나는 하늘길</title>
+<meta name="description" content="오사카 여행을 마치고 간사이공항에서 인천공항으로 돌아오던 하늘길을 3D로 다시 날아 봅니다. 이름과 사진, 편지를 담으면 우리 가족만의 비행이 됩니다.">
+<meta name="theme-color" content="#0b1430">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="오사카에서 집으로">
+<meta property="og:description" content="간사이공항에서 인천공항까지, 오사카 여행에서 돌아오던 하늘길을 3D로 다시 날아 봐요.">
+<!--SHARE-->
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%2322305a'/%3E%3Cpath d='M8 54Q12 38 25 31' fill='none' stroke='%23ffd28a' stroke-width='3.6' stroke-dasharray='.1 7.4' stroke-linecap='round'/%3E%3Cpath transform='translate(39 25) rotate(52)' d='M0-20C2.4-20 3.4-16 3.4-12.5V-5.5L19.5 5.5V9.6L3.4 4.6 2.9 12.6 8 16.6V19.4L0 17.4-8 19.4V16.6L-2.9 12.6-3.4 4.6-19.5 9.6V5.5L-3.4-5.5V-12.5C-3.4-16-2.4-20 0-20Z' fill='%23ee6a4d'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet" media="print" onload="this.media='all'" id="webfont">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<style>
+:root {
+  --paper: #fbf6ec; --paper-2: #f3eadb; --ink: #22305a; --ink-2: #69718f; --line: #d9cdb8;
+  --coral: #ee6a4d; --gold: #ffd28a;
+  --serif: "Gowun Batang", "AppleMyungjo", "Nanum Myeongjo", serif;
+  --sans: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --hand: "Nanum Pen Script", "Gowun Batang", cursive;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0b1430; overflow: hidden; }
+body { font-family: var(--sans); color: #fff; -webkit-tap-highlight-color: transparent; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+#gl { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#gl.drag { cursor: grabbing; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* ---------- 창가 자리: 객실 벽 ---------- */
+#dip { position: fixed; inset: 0; background: #05070f; opacity: 0; pointer-events: none; transition: opacity .28s; }
+#dip.on { opacity: 1; }
+
+/* ---------- 지도 이름표 ---------- */
+#labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; transition: opacity .4s; }
+.lb { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; white-space: nowrap; will-change: transform, opacity; opacity: 0; }
+.lb b { font: 400 15px/1.2 var(--sans); text-shadow: 0 1px 8px rgba(5,10,30,.85), 0 0 2px rgba(5,10,30,.8); }
+.lb i { width: 1px; height: 30px; margin-top: 4px; background: linear-gradient(#fff, rgba(255,255,255,0)); }
+.lb.gold b { color: #ffdc9c; font-size: 17px; text-shadow: 0 1px 2px rgba(38,20,4,.95), 0 0 5px rgba(38,20,4,.75), 0 0 14px rgba(38,20,4,.55); } .lb.gold i { background: linear-gradient(var(--gold), rgba(255,210,138,.5)); }
+.lb.gold::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #ffe6b8; box-shadow: 0 0 12px 4px rgba(255,196,110,.85); }
+
+/* ---------- 비행 정보 ---------- */
+.hud { position: fixed; transition: opacity .6s; }
+body.idle .hud.soft { opacity: 0; }
+#data { left: max(24px, env(safe-area-inset-left)); top: max(20px, env(safe-area-inset-top)); display: flex; gap: 28px; text-shadow: 0 1px 10px rgba(5,10,30,.75); pointer-events: none; }
+#data div { min-width: 84px; }
+#data span { display: block; font-size: 13px; opacity: .85; }
+#data strong { display: block; font: 700 24px/1.25 var(--serif); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#data small { font-size: 13px; opacity: .85; font-variant-numeric: tabular-nums; }
+#arrow { display: inline-block; width: 17px; height: 17px; margin-right: 6px; vertical-align: -1px; }
+
+#ctl { right: max(20px, env(safe-area-inset-right)); top: max(18px, env(safe-area-inset-top)); display: flex; gap: 8px; }
+.grp { display: flex; padding: 3px; border-radius: 12px; background: rgba(14,22,50,.5); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.grp button { border: 0; background: none; min-height: 38px; padding: 0 13px; border-radius: 9px; font-size: 14px; white-space: nowrap; }
+.grp button:hover { background: rgba(255,255,255,.14); }
+.grp button[aria-pressed=true] { background: var(--paper); color: var(--ink); }
+.grp .ic { padding: 0; width: 40px; display: grid; place-items: center; }
+.grp svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+#cap { left: 50%; bottom: 128px; transform: translateX(-50%); width: min(760px, 88vw); text-align: center; pointer-events: none; opacity: 0; transition: opacity .9s; }
+#cap.on { opacity: 1; }
+#cap p { margin: 0; font: 400 clamp(19px, 2.35vw, 27px)/1.55 var(--serif); text-shadow: 0 1px 14px rgba(5,10,30,.9), 0 0 3px rgba(5,10,30,.6); word-break: keep-all; text-wrap: balance; }
+
+#track { left: max(24px, env(safe-area-inset-left)); right: max(24px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); display: flex; align-items: flex-end; gap: 16px; }
+#play { flex: none; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--paper); color: var(--ink); display: grid; place-items: center; }
+#play svg { width: 20px; height: 20px; fill: currentColor; }
+#prof { position: relative; flex: 1; height: 78px; cursor: pointer; touch-action: none; }
+#prof svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+#prof .names { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; font-size: 13px; text-shadow: 0 1px 6px rgba(5,10,30,.9); }
+#prof .names span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+#prof .names span:first-child { transform: none; } #prof .names span:last-child { transform: translateX(-100%); }
+#left { flex: none; font-size: 13px; padding-bottom: 1px; text-shadow: 0 1px 6px rgba(5,10,30,.9); font-variant-numeric: tabular-nums; text-align: right; min-width: 92px; }
+
+/* ---------- 탑승권 ---------- */
+#board { position: fixed; inset: 0; overflow: auto; display: flex; padding: 28px clamp(16px, 4vw, 56px); pointer-events: none; transition: opacity .7s; }
+#board.off { opacity: 0; }
+#board form { pointer-events: auto; margin: auto 0 auto auto; width: min(430px, 100%); color: var(--ink); filter: drop-shadow(0 18px 40px rgba(6,12,36,.42)); }
+#board.off form { pointer-events: none; }
+.pass, .stub { background: var(--paper); padding: 26px 28px; }
+.pass { border-radius: 18px 18px 0 0; padding-bottom: 24px;
+  -webkit-mask: radial-gradient(circle 11px at 0 100%, #0000 98%, #000) 0 0/51% 100% no-repeat, radial-gradient(circle 11px at 100% 100%, #0000 98%, #000) 100% 0/51% 100% no-repeat;
+  mask: radial-gradient(circle 11px at 0 100%, #0000 98%, #000) 0 0/51% 100% no-repeat, radial-gradient(circle 11px at 100% 100%, #0000 98%, #000) 100% 0/51% 100% no-repeat; }
+.stub { border-radius: 0 0 18px 18px; padding-top: 22px; position: relative;
+  -webkit-mask: radial-gradient(circle 11px at 0 0, #0000 98%, #000) 0 0/51% 100% no-repeat, radial-gradient(circle 11px at 100% 0, #0000 98%, #000) 100% 0/51% 100% no-repeat;
+  mask: radial-gradient(circle 11px at 0 0, #0000 98%, #000) 0 0/51% 100% no-repeat, radial-gradient(circle 11px at 100% 0, #0000 98%, #000) 100% 0/51% 100% no-repeat; }
+.stub::before { content: ""; position: absolute; left: 20px; right: 20px; top: 0; border-top: 2px dashed var(--line); }
+#board h1 { margin: 0 0 6px; font: 700 27px/1.3 var(--serif); letter-spacing: -.01em; }
+.lead { margin: 0 0 20px; font-size: 15px; line-height: 1.6; color: var(--ink-2); word-break: keep-all; }
+.leg { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; margin-bottom: 22px; }
+.leg b { display: block; font: 700 34px/1 var(--serif); } .leg span { font-size: 14px; color: var(--ink-2); }
+.leg svg { width: 100%; height: 34px; color: var(--coral); }
+.f { display: block; } .f > span { display: block; font-size: 13.5px; color: var(--ink-2); margin-bottom: 3px; }
+.f input, .f textarea { width: 100%; border: 0; border-bottom: 1.5px solid var(--line); background: none; padding: 5px 0; border-radius: 0; font-size: 17px; }
+.f input:focus, .f textarea:focus { outline: 0; border-color: var(--coral); }
+.f input::placeholder, .f textarea::placeholder { color: #9a9486; opacity: 1; }
+#name { font: 400 33px/1.15 var(--hand); padding: 2px 0; } #name::placeholder { font-size: 26px; }
+.f input[type=date], .f input[type=time] { min-height: 36px; }
+.two { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; margin-top: 16px; }
+.hint { margin: 10px 0 0; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); word-break: keep-all; }
+#letter { font: 400 24px/1.28 var(--hand); resize: vertical; min-height: 96px; field-sizing: content; max-height: 46vh; word-break: keep-all; border: 1.5px solid var(--line); border-radius: 10px; padding: 9px 12px; background: #fffdf8; }
+.more > summary { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; list-style: none; border-radius: 8px; }
+.more > summary::-webkit-details-marker { display: none; }
+.more > summary > span { flex: 1; } .more > summary b { display: block; font: 700 18px/1.35 var(--serif); } .more > summary small { display: block; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+.more > summary svg { flex: none; width: 20px; height: 20px; fill: none; stroke: var(--ink-2); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s; } .more[open] > summary svg { transform: rotate(180deg); }
+.more > .f, .more > div.f { margin-top: 18px; }
+.chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+.chips button { min-height: 36px; padding: 0 13px; border: 1.5px solid var(--line); border-radius: 18px; background: #fffdf8; font-size: 14.5px; }
+.chips button:hover { background: var(--paper-2); } .chips button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--gold); }
+#board :focus-visible { outline-color: var(--coral); }
+.photos { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 0; }
+.photos .ph { position: relative; width: 58px; height: 58px; padding: 0; border: 3px solid #fff; border-radius: 3px; background: #ddd center/cover; box-shadow: 0 2px 6px rgba(34,48,90,.25); }
+.photos .ph::after { content: "×"; position: absolute; right: -7px; top: -8px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: #fff; font: 14px/19px var(--sans); }
+.photos label { width: 58px; height: 58px; border: 1.5px dashed #b9ab92; border-radius: 6px; display: grid; place-items: center; font-size: 26px; color: var(--ink-2); cursor: pointer; }
+.photos label:hover { background: var(--paper-2); } .photos label:focus-within { outline: 2px solid var(--coral); }
+.photos input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.go { width: 100%; min-height: 54px; margin-top: 18px; border: 0; border-radius: 12px; background: var(--coral); color: #fff; font: 700 20px var(--serif); }
+.go:hover { background: #e05a3d; }
+.files { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; margin-top: 10px; }
+.txt { display: block; margin: 0; border: 0; background: none; color: var(--ink); font-size: 15px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line); padding: 6px; }
+.txt:hover { text-decoration-color: var(--ink); }
+#src { position: fixed; left: max(20px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); max-width: calc(100vw - 560px); margin: 0; font-size: 12px; line-height: 1.6; color: rgba(255,255,255,.84); text-shadow: 0 1px 6px rgba(5,10,30,.95); word-break: keep-all; }
+#src a { color: inherit; text-underline-offset: 2px; pointer-events: auto; }
+
+/* ---------- 도착 편지 ---------- */
+#end { position: fixed; inset: 0; display: flex; padding: 24px; overflow: auto; opacity: 0; transition: opacity 1.4s; }
+#end.on { opacity: 1; }
+#end article { margin: auto; width: min(600px, 100%); background: var(--paper); color: var(--ink); border-radius: 6px; padding: 38px clamp(24px, 6vw, 52px) 28px; box-shadow: 0 24px 70px rgba(4,8,26,.5); }
+#end .to { font: 400 34px/1.2 var(--hand); margin: 0 0 14px; word-break: keep-all; }
+#end .body { font: 400 29px/1.42 var(--hand); white-space: pre-wrap; margin: 0; word-break: keep-all; }
+#end .been { margin: 14px 0 0; font: 400 25px/1.35 var(--hand); color: #a5532f; word-break: keep-all; }
+#end .from { font: 400 27px/1.2 var(--hand); text-align: right; margin: 18px 0 0; }
+#end .pics { display: flex; flex-wrap: wrap; justify-content: center; margin: 24px 0 4px; }
+#end .pics img { width: 112px; height: 112px; object-fit: cover; border: 6px solid #fff; border-bottom-width: 20px; box-shadow: 0 4px 12px rgba(34,48,90,.28); margin: -6px; }
+#end .sum { margin: 24px 0 0; padding-top: 16px; border-top: 2px dashed var(--line); font-size: 14.5px; line-height: 1.6; color: var(--ink-2); text-align: center; word-break: keep-all; }
+#end .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+#end .btns button { flex: 1 1 150px; min-height: 48px; border-radius: 11px; border: 1.5px solid var(--line); background: none; font-size: 16px; }
+#end .btns button:hover { background: var(--paper-2); }
+#end .btns .pri { background: var(--coral); border-color: var(--coral); color: #fff; } #end .btns .pri:hover { background: #e05a3d; }
+
+#msg { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); padding: 10px 18px; border-radius: 11px; background: rgba(14,22,50,.86); font-size: 15px; opacity: 0; transition: opacity .3s; pointer-events: none; max-width: 90vw; text-align: center; word-break: keep-all; }
+#msg.on { opacity: 1; }
+
+body.ink #data, body.ink #track { color: var(--ink); text-shadow: none; } body.ink #prof .names, body.ink #left { text-shadow: none; }
+@media (min-width: 761px) and (max-height: 860px) {
+  #board { padding-top: 16px; padding-bottom: 16px; } .pass { padding: 20px 26px 18px; } .stub { padding: 18px 26px 18px; }
+  #board h1 { font-size: 24px; } .lead { margin-bottom: 14px; } .leg { margin-bottom: 16px; } .leg b { font-size: 30px; } #name { font-size: 30px; } #letter { font-size: 22px; min-height: 88px; } .go { min-height: 50px; margin-top: 14px; }
+}
+@media (min-width: 761px) and (max-height: 470px) {
+  #board { padding-top: 8px; padding-bottom: 8px; } .pass { padding: 14px 24px 12px; } .stub { padding: 10px 24px 14px; } .lead, .leg { display: none; } #board h1 { margin-bottom: 10px; } .go { margin-top: 8px; }
+}
+@media (max-width: 760px) {
+  #board { padding: clamp(176px, calc(100vh - 504px), 46vh) 14px 20px; padding-top: clamp(176px, calc(100svh - 504px), 46svh); flex-wrap: wrap; align-content: flex-start; } #board form { margin: 0 auto; }
+  #src { position: static; flex: 1 0 100%; max-width: none; margin-top: 16px; text-align: center; }
+  .pass, .stub { padding-left: 22px; padding-right: 22px; }
+  #data { gap: 16px; top: 72px; } #data strong { font-size: 19px; } #data div { min-width: 0; }
+  #ctl { left: 12px; right: 12px; top: 14px; justify-content: space-between; } .grp button { padding: 0 9px; font-size: 13.5px; } .grp .ic { width: 36px; }
+  #left { display: none; } #track { gap: 12px; } #cap { bottom: 122px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; } }
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="오사카에서 인천까지 날아가는 3D 비행 장면"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="dip"></div>
+
+<div id="fly" hidden>
+  <div class="hud soft" id="data">
+    <div><span>고도</span><strong id="dAlt"></strong><small id="dFt"></small></div>
+    <div><span>방향</span><strong><svg id="arrow" viewBox="0 0 16 16"><path d="M8 0l5.6 15L8 11.6 2.4 15z" fill="currentColor"/></svg><span id="dDir" style="display:inline;font-size:inherit;opacity:1"></span></strong><small id="dDeg"></small></div>
+    <div><span>속도</span><strong id="dSpd"></strong><small id="dPh"></small></div>
+  </div>
+  <div class="hud soft" id="ctl">
+    <div class="grp" id="cams" role="group" aria-label="보는 자리">
+      <button data-cam="film" aria-pressed="true">영화처럼</button><button data-cam="window" aria-pressed="false">창가 자리</button><button data-cam="free" aria-pressed="false">자유롭게</button>
+    </div>
+    <div class="grp">
+      <button class="ic" id="side" aria-label="반대편 창문으로" title="반대편 창문으로" hidden><svg viewBox="0 0 20 20"><path d="M3 7h13l-3-3M17 13H4l3 3"/></svg></button>
+      <button class="ic" id="snd" aria-label="소리 끄기" title="소리"><svg viewBox="0 0 20 20"><path d="M3 8v4h3l4 3.5v-11L6 8zM13 7.5a3.5 3.5 0 0 1 0 5M15.3 5a7 7 0 0 1 0 10"/></svg></button>
+      <button class="ic" id="shot" aria-label="이 순간 사진으로 저장" title="이 순간 저장"><svg viewBox="0 0 20 20"><path d="M2.5 6.5h3.2L7.2 4h5.6l1.5 2.5h3.2v9.5h-15z"/><circle cx="10" cy="11" r="3"/></svg></button>
+    </div>
+  </div>
+  <div class="hud" id="cap" role="status"><p></p></div>
+  <div class="hud soft" id="track">
+    <button id="play" aria-label="잠깐 멈추기"></button>
+    <div id="prof" role="slider" tabindex="0" aria-label="비행 위치" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+    <div id="left"></div>
+  </div>
+</div>
+
+<div id="board">
+  <form id="form" autocomplete="off">
+    <div class="pass">
+      <h1>오사카에서 집으로</h1>
+      <p class="lead">여행을 마치고 돌아오던 그 하늘길을 다시 날아 봐요. 영화처럼 저절로 흘러가고, 6분쯤 걸려요.<span id="wifi" hidden> 데이터는 30MB쯤 써요.</span></p>
+      <div class="leg">
+        <div><b>KIX</b><span>오사카 간사이</span></div>
+        <svg viewBox="0 0 150 34" preserveAspectRatio="none" aria-hidden="true"><path d="M2 30Q75-14 148 30" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="1 6" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+        <div style="text-align:right"><b>ICN</b><span>서울 인천</span></div>
+      </div>
+      <label class="f"><span>이름 (가족 이름도 좋아요)</span><input id="name" maxlength="12" placeholder="안 적어도 돼요"></label>
+      <p class="hint" id="told" hidden></p>
+    </div>
+    <div class="stub">
+      <p class="hint" id="inapp" style="margin:0 0 12px" hidden>카카오톡 안에서는 소리와 저장이 잘 안 될 수 있어요. <a style="color:inherit">다른 브라우저로 열기</a></p>
+      <details class="more edit" id="more">
+        <summary><span><b>우리 여행 이야기 담기</b><small>탄 날, 다녀온 곳, 사진, 편지. 안 적어도 돼요.</small></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg></summary>
+        <div class="two">
+          <label class="f"><span>탄 날</span><input id="date" type="date"></label>
+          <label class="f"><span>출발 시각</span><input id="time" type="time"></label>
+        </div>
+        <p class="hint" id="when"></p>
+        <div class="f" role="group" aria-labelledby="spotsT"><span id="spotsT">다녀온 곳 (하늘에서 금빛으로 보여요)</span><div class="chips" id="spots"></div></div>
+        <div class="f"><span>여행 사진 (구름 위에 떠올라요)</span><div class="photos" id="photos"><label title="사진 고르기">+<input id="file" type="file" accept="image/*" multiple aria-label="여행 사진 고르기"></label></div></div>
+        <label class="f"><span>도착하면 읽을 편지</span><textarea id="letter" rows="3" maxlength="600"></textarea></label>
+        <label class="f"><span>보내는 사람</span><input id="from" maxlength="20"></label>
+        <p class="hint">적은 내용과 사진은 이 기기에만 저장돼요. 어디로도 보내지 않아요.</p>
+        <div class="files"><button class="txt" type="button" id="gift">선물 파일로 저장하기</button><button class="txt" type="button" id="wipe">모두 지우기</button></div>
+      </details>
+      <button class="go" type="submit" id="go">탑승하기</button>
+    </div>
+  </form>
+  <p id="src">땅 사진: <a href="https://dataspace.copernicus.eu/" target="_blank" rel="noopener">Contains modified Copernicus Sentinel data 2025–2026</a>, <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>(가공) · 고도: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> · 밤 불빛: <a href="https://nasa-gibs.github.io/gibs-api-docs/" target="_blank" rel="noopener">NASA GIBS</a> · 건물: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. 실제 운항 기록이 아니라 공개된 항로 정보로 재현한 비행이에요.</p>
+</div>
+
+<div id="end" hidden>
+  <article>
+    <p class="to" id="eTo"></p><p class="body" id="eBody"></p><p class="been" id="eBeen" hidden></p><p class="from" id="eFrom"></p>
+    <div class="pics" id="ePics"></div>
+    <p class="sum" id="eSum"></p>
+    <div class="btns"><button class="pri" id="again">한 번 더 타기</button><button id="sky">밤하늘 더 보기</button><button id="gift2">선물 파일로 저장</button></div>
+  </article>
+</div>
+<div id="msg" role="alert"></div>
+
+<!-- 선물 파일로 저장하면 이름, 여행지, 사진, 편지가 여기에 담깁니다 -->
+<script type="application/json" id="gift-data">null</script>
+
+<script id="flight-core">
+/*FLIGHT_CORE*/
+</script>
+
+<script type="module" id="app">
+/*APP*/
+</script>
+<script>
+  // 3D 화면을 열 수 없을 때 까닭을 알려 준다
+  (function () {
+    var tell = function (t) { var m = document.getElementById('msg'); m.textContent = t; m.className = 'on'; }, gl = document.createElement('canvas').getContext('webgl2'), S = window.HTMLScriptElement;
+    if (!gl || !S.supports || !S.supports('importmap')) { tell('이 브라우저에서는 3D 화면이 열리지 않아요. 크롬, 사파리, 엣지의 최신판으로 열어 주세요.'); return; }
+    var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+    setTimeout(function () { if (!window.__trip) tell('3D 화면을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.'); }, 15000);
+  })();
+</script>
+</body>
+</html>
