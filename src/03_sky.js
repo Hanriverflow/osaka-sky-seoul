@@ -29,11 +29,11 @@ const skyMat = new THREE.ShaderMaterial({
       float m=dot(d,uMoon); if(uMoonOn>0.&&m>.9995){ vec3 r=normalize(cross(uMoon,vec3(0,1,0))),t=cross(r,uMoon); vec2 q=vec2(dot(d,r),dot(d,t))/.0125; float k=dot(q,q);
         if(k<1.){ vec3 nn=normalize(q.x*r+q.y*t-sqrt(1.-k)*uMoon); float li=smoothstep(-.06,.12,dot(nn,uMoonSun)),ma=.62+.38*smoothstep(.3,.7,vn(q*2.3+4.)*.65+vn(q*5.+9.)*.35); c=mix(c,c*.6+vec3(1.,.95,.84)*ma*li*2.1,smoothstep(1.,.93,k)*uMoonOn); } }
       c+=uMoonOn*uMoonLit*uNight*vec3(.5,.56,.7)*(.05*pow(max(m,0.),90.)+.16*pow(max(m,0.),1400.));
-      // 12.5km 위 새털구름
+      // 12.5km 위 새털구름. 아주 옅은 곳까지 다 칠해야 가장자리가 끊겨 보이지 않는다
       if(d.y>-hz*.98){ float b=uCamR*d.y,R=${
     (RG + 12.5).toFixed(1)
   },t=-b+sqrt(max(b*b-uCamR*uCamR+R*R,0.)); if(t<230.){ vec2 q=(uOrg.xz+uCam.xz+d.xz*t); q+=vec2(uWT*.02,0.); vec2 w=mat2(.8,.6,-.6,.8)*q; w+=11.*(vec2(fbm(w*.035),fbm(w*.035+31.))-.5); float k=fbm(w*vec2(.024,.075)),e=fbm(w*vec2(.12,.4)+11.); e=mix(e,fbm(w*vec2(.5,1.5)+5.),.35*smoothstep(70.,20.,t)); float a=smoothstep(.44,.86,k*.70+e*.42)*smoothstep(.42,.68,fbm(q*.011+3.))*mix(.62,.26,smoothstep(6.,11.,uCamR-6371.)); a*=1.-smoothstep(90.,220.,t);
-        if(a>.003){ vec3 L,T; apAt(gl_FragCoord.xy*uInv,t,L,T); float mu2=mu*mu,ph=.30+.10*mu2+1.6*pow(max(mu,0.),24.); vec3 cc=uSunH*ph*.86+uAmbH*.30; c=mix(c,cc*T+L*.6,a*(1.-.55*uNight)); } } }
+        if(a>0.){ vec3 L,T; apAt(gl_FragCoord.xy*uInv,t,L,T); float mu2=mu*mu,ph=.30+.10*mu2+1.6*pow(max(mu,0.),24.); vec3 cc=uSunH*ph*.86+uAmbH*.30; c=mix(c,cc*T+L*.6,a*(1.-.55*uNight)); } } }
     } else { c=mix(c,c*.35+uGnd,smoothstep(-hz+.01,-hz-.22,d.y)); }
     gl_FragColor=vec4(c,0.);
   }`,

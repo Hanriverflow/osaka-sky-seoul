@@ -173,7 +173,8 @@ function renderClouds(depthTex) {
   cu.uLt.value = CQ.l;
   cu.uLg.value = CQ.g;
   const dp = camera.position.distanceTo(plane.position);
-  cu.uPl.value.set(Math.max(dp, .004), dp + .032);
+  // 이보다 가까운 것은 구름을 가로막지 않고 따로 겹친다. 멀리 나는 종이학까지 넣어야 학이 지나간 자리에 구멍이 남지 않는다
+  cu.uPl.value.set(Math.max(dp, .004), dp + (cranes.visible ? .6 : .032));
   const mvp = pm2.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse),
     it = cReset ? (holdT > 0 ? 2 : HQ ? 9 : 5) : 1,
     rr = cRes.uniforms;
