@@ -15,10 +15,11 @@ SCENES.phases = (() => {
     { flap: AERO.flapLD, gear: 1, deg: 0, path: 0, y: GROUND, v: 0, m: AERO.mLD, power: AERO.engines * engineAt(0).thrust / FULL },
   ];
   const KEPT = liftCoef(0, AERO.flapLD, .2, 1) / LD.cl;   // 땅에 앉아 스포일러를 다 세웠을 때 남는 뜨는 힘 ÷ 날 때의 뜨는 힘 (코도 내려와서, 스포일러만 세운 것보다 더 준다)
-  const SAY = [`앞에서 슬랫이 쑥, 뒤에서 플랩이 쭉! 넓고 둥근 날개라 시속 ${kmh(TO.vlof)}km쯤으로도 떠올라.`, `다 접고 매끈하게! 시속 ${kmh(CR.V)}km쯤으로 날아. 엔진은 뜰 때 힘의 ${Math.round(1 / PH[1].power)}분의 1만 써.`,
-    `플랩을 끝까지 펴야 시속 ${kmh(LD.vapp)}km쯤으로 느리게 날 수 있어. 바퀴도 내려!`, '쿵! 스포일러가 벌떡 서서 뜨는 힘을 뚝 끊어. 바퀴가 땅을 꾹 눌러야 잘 멈춰.'];
-  const OUT = [`시속 약 ${kmh(TO.vlof)}km`, `시속 ${kmh(CR.V)}km · 높이 ${Math.round(CR.h / 1000)}km`, `시속 약 ${kmh(LD.vapp)}km`, '멈추는 중'], LIFT = PH.map(p => `뜨는 힘 ${Math.round(p.m / 1000)}톤`);
-  const btns = [0, 1, 2, 3].map(i => $(`phases-${i}`)), out = $('phases-v'), pow = gauge('phases-power', n => `뜰 때의 ${n}%`), lif = gauge('phases-lift', n => `날 때의 ${n}%`), say = sayer('phases-say');
+  const kt = v => Math.round(v / KT), CLS = [liftCoef(TO.deg, AERO.flapTO), CR.cl, LD.cl, liftCoef(0, AERO.flapLD, 0, 1)], fCl = fact('phases-cl'), fLd = fact('phases-ld');
+  const SAY = [tell(`앞에서 슬랫이 쑥, 뒤에서 플랩이 쭉! 넓고 둥근 날개라 시속 ${kmh(TO.vlof)}km쯤으로도 떠올라.`, `슬랫과 플랩을 일부만 펴 양력을 늘리되 항력은 억제합니다. 약 ${kmh(TO.vlof)}km/h(${kt(TO.vlof)}노트)에서 떠오릅니다.`), tell(`다 접고 매끈하게! 시속 ${kmh(CR.V)}km쯤으로 날아. 엔진은 뜰 때 힘의 ${Math.round(1 / PH[1].power)}분의 1만 써.`, `고양력장치를 모두 접어 항력을 줄입니다. 마하 0.78에서 필요한 추력은 이륙 때의 약 ${Math.round(1 / PH[1].power)}분의 1입니다.`),
+    tell(`플랩을 끝까지 펴야 시속 ${kmh(LD.vapp)}km쯤으로 느리게 날 수 있어. 바퀴도 내려!`, `플랩을 모두 펴 실속 속도를 낮춥니다. 접근 속도는 약 ${kmh(LD.vapp)}km/h(${kt(LD.vapp)}노트)입니다.`), tell('쿵! 스포일러가 벌떡 서서 뜨는 힘을 뚝 끊어. 바퀴가 땅을 꾹 눌러야 잘 멈춰.', '접지하면 스포일러가 서서 양력을 크게 줄입니다. 무게가 바퀴에 실려야 브레이크가 제대로 듣습니다.')];
+  const OUT = [tell(`시속 약 ${kmh(TO.vlof)}km`, `약 ${kmh(TO.vlof)}km/h`), tell(`시속 ${kmh(CR.V)}km · 높이 ${Math.round(CR.h / 1000)}km`, `${kmh(CR.V)}km/h · 고도 ${Math.round(CR.h / 1000)}km`), tell(`시속 약 ${kmh(LD.vapp)}km`, `약 ${kmh(LD.vapp)}km/h`), tell('멈추는 중', '감속 중')], LIFT = PH.map(p => tell(`뜨는 힘 ${Math.round(p.m / 1000)}톤`, `양력 ${Math.round(p.m / 1000)}톤`));
+  const btns = [0, 1, 2, 3].map(i => $(`phases-${i}`)), out = $('phases-v'), pow = gauge('phases-power', n => tell(`뜰 때의 ${n}%`, `이륙 추력의 ${n}%`)), lif = gauge('phases-lift', n => tell(`날 때의 ${n}%`, `비행 중 양력의 ${n}%`)), say = sayer('phases-say');
   let cur = 1; const pick = i => { cur = i; btns.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); };   // cur: 지금 보는 때
   btns.forEach((b, i) => b.addEventListener('click', () => pick(i)));
 
@@ -41,7 +42,7 @@ SCENES.phases = (() => {
     tag('슬랫', mid(slats[7].g), [-.3, 2.2, 0], 0, -13, [1, 0, 1, 0], [1, 0, 0, 0], spread),
     tag('플랩', mid(flaps[3].g), [0, -1.8, .6], 0, 13, [1, 0, 1, 0], [1, 0, 1, 0], spread),
     tag('스포일러', mid(spoil[8].g), [0, 2.4, 0], 0, -13, [0, 0, 0, 1], [0, 0, 0, 1], stood),
-    tag('바퀴', [wheels[0], V()], [.4, -1.4, 1.2], 0, 13, [1, 0, 1, 1], [0, 0, 1, 1], () => smooth(.6, 1, pose.gear)),
+    tag(tell('바퀴', '착륙장치'), [wheels[0], V()], [.4, -1.4, 1.2], 0, 13, [1, 0, 1, 1], [0, 0, 1, 1], () => smooth(.6, 1, pose.gear)),
   ];
   const pins = inkLines(TAGS.length, INK, 1.2), dots = inkDots(TAGS.length, 6); pins.m.depthTest = dots.m.depthTest = false; for (let i = 0; i < TAGS.length; i++) dots.col.set([.133, .188, .353], i * 3);
   // 부품은 실제처럼 천천히 움직인다: 플랩과 슬랫은 끝에서 끝까지 2초, 바퀴는 1.5초, 스포일러는 0.5초. 그 값을 자세(want)에 적는다
@@ -67,17 +68,17 @@ SCENES.phases = (() => {
       //   땅에서는 스포일러가 버린 만큼 뚝 줄고, 느려질수록 (빠르기의 제곱으로) 더 줄어서 멈추면 없다. 가만히 보여 줄 때는 스포일러가 막 선 순간에 머문다
       tons = ease(tons, p.m / 1000 * Math.cos(p.path * D2R)); path = ease(path, p.path); fast = ease(fast, i === 3 && !CALM ? Math.min(1, roll / LD.vapp) ** 2 : 1);
       const kept = lerp(1, KEPT, pose.sp) * fast, g = path * D2R, len = tons * kept * TON;
-      decoP.localToWorld(v1.copy(LIFT_AT)); lift.put(v1, v2.set(0, Math.cos(g), Math.sin(g)), len, k); nLift.set(pose.sp > .3 ? '뜨는 힘이 뚝!' : LIFT[Math.min(i, 2)]);
+      decoP.localToWorld(v1.copy(LIFT_AT)); lift.put(v1, v2.set(0, Math.cos(g), Math.sin(g)), len, k); nLift.set(pose.sp > .3 ? tell('뜨는 힘이 뚝!', '양력 급감') : LIFT[Math.min(i, 2)]);
       nLift.at(v1.addScaledVector(v2, Math.max(len, tons * KEPT * TON)), k, -22, -20);   // 화살표가 다 줄어들어도 이름표는 제자리에 둔다
       tint(hot, hotM, k * spread()); tint(hotSp, hotSpM, k * stood());
-      TAGS[3].n.set(pose.sp > .5 ? '바퀴가 땅을 꾹' : '바퀴'); n = 0;
+      TAGS[3].n.set(pose.sp > .5 ? tell('바퀴가 땅을 꾹', '바퀴에 하중') : tell('바퀴', '착륙장치')); n = 0;
       for (const t of TAGS) {
         t.w = ease(t.w, (narrow ? t.phone : t.wide)[i] * t.moved()); t.o.localToWorld(v1.copy(t.c)); v2.copy(v1).addScaledVector(t.d, t.w); t.n.at(v2, k * t.w, t.ox, t.oy);
         if (k * t.w > .02) { pins.seg(n, v1.x, v1.y, v1.z, v2.x, v2.y, v2.z); v1.toArray(dots.pos, n++ * 3); }
       }
       pins.done(n); pins.show(k); dots.done(n); dots.show(k);
       // 땅에 닿아 스포일러가 서기 전까지는 내려오는 중의 말을 한다
-      const air = i === 3 && pose.sp < .05, now = air ? 2 : i; say(now, SAY[now]); const t = air || i < 3 || CALM || roll > 0 ? OUT[now] : '멈췄어!'; if (t !== shown) out.textContent = shown = t;
+      const air = i === 3 && pose.sp < .05, now = air ? 2 : i; say(now, SAY[now]); fCl(CLS[now].toFixed(2)); fLd(now === 3 ? '–' : (CLS[now] / dragCoef(CLS[now], PH[now].flap, PH[now].gear)).toFixed(1)); const t = air || i < 3 || CALM || roll > 0 ? OUT[now] : tell('멈췄어!', '정지'); if (t !== shown) out.textContent = shown = t;
       power = ease(power, p.power); pow(power); lif(kept);
       if (!w) { rw = 0; fast = 1; path = 0; tons = PH[1].m / 1000; power = PH[1].power; for (const t of TAGS) t.w = 0; pow(power); lif(1); }   // 다 사라졌으면 처음(날아갈 때)으로 돌려 둔다. 다시 왔을 때 지난번 값에서 옮겨 오지 않게
     },

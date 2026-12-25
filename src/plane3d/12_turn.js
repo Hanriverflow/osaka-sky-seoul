@@ -10,8 +10,8 @@ SCENES.turn = (() => {
      TIGHT = 70;   // TIGHT: 갈 길은 실제보다 이만큼 급하게 휘어 그린다 (진짜 원은 몇 km 라서 그대로 그리면 곧은 선으로 보인다)
   const OZ = ST(17.2), TOP = A320.fusH / 2 + .25, LIFT = 10, NOSE = fusAt(0)[1], NP = 36, AXIS = '#8f96ad';   // 세 축이 만나는 곳(무게 중심 어림. 네 가지 힘 장면에서 양력이 서는 자리), 화살표가 서는 등, 반듯할 때 화살표의 길이(m. 보기 좋게 정한 것), 코끝의 높이, 갈 길을 잇는 선분의 수
   const pad = $('turn-pad'), knob = $('turn-knob'), ped = $('turn-rud'), outB = $('turn-bank'), outR = $('turn-rad'), boxR = $('turn-rad-box'), say = sayer('turn-say');
-  const SAY = { start: '조종간을 옆으로 밀어 봐. 비행기는 자동차처럼 바퀴를 꺾어서 돌지 않아.', roll: '갸우뚱! 한쪽 에일러론은 올라가고 반대쪽은 내려가.', max: `여객기는 ${LIM}도쯤까지만 기울여. 시속 ${Math.round(SPEED * .36) * 10}km면 원 가운데까지 ${far(LIM)}km나 되는 큰 원을 그려.`,
-    held: '손을 놓아도 기운 채로 있어. 기울어진 날개가 비행기를 옆으로 끌어서 크게 돌아.', level: '다시 반듯해졌어. 옆으로 끄는 힘이 사라져서 이제 똑바로 가.', pull: '끄덕! 승강키가 올라가면 꼬리가 눌려서 코가 들려.', push: '밀면 승강키가 내려가서 꼬리가 들리고 코가 숙여져.', pedal: '도리도리! 방향키는 코만 살짝 돌려. 운전대가 아니야.' };
+  const SAY = { start: tell('조종간을 옆으로 밀어 봐. 비행기는 자동차처럼 바퀴를 꺾어서 돌지 않아.', '사이드스틱을 옆으로 움직여 보세요. 비행기는 기체를 기울여 선회합니다.'), roll: tell('갸우뚱! 한쪽 에일러론은 올라가고 반대쪽은 내려가.', '좌우 에일러론이 반대로 움직여 양력에 차이가 생기고 기체가 기웁니다(롤).'), max: tell(`여객기는 ${LIM}도쯤까지만 기울여. 시속 ${Math.round(SPEED * .36) * 10}km면 원 가운데까지 ${far(LIM)}km나 되는 큰 원을 그려.`, `여객기의 선회 기울기는 보통 ${LIM}° 안팎입니다. 250노트에서 선회 반지름은 약 ${far(LIM)}km, 승객이 느끼는 무게는 평소의 ${(1 / Math.cos(LIM * D2R)).toFixed(1)}배입니다.`),
+    held: tell('손을 놓아도 기운 채로 있어. 기울어진 날개가 비행기를 옆으로 끌어서 크게 돌아.', '스틱을 놓아도 기울기가 유지됩니다. 기울어진 양력의 수평 성분이 비행기를 선회시킵니다.'), level: tell('다시 반듯해졌어. 옆으로 끄는 힘이 사라져서 이제 똑바로 가.', '수평으로 돌아왔습니다. 양력의 수평 성분이 사라져 직진합니다.'), pull: tell('끄덕! 승강키가 올라가면 꼬리가 눌려서 코가 들려.', '승강타가 올라가면 꼬리가 아래로 눌려 기수가 들립니다(피치).'), push: tell('밀면 승강키가 내려가서 꼬리가 들리고 코가 숙여져.', '스틱을 밀면 승강타가 내려가 꼬리가 들리고 기수가 내려갑니다.'), pedal: tell('도리도리! 방향키는 코만 살짝 돌려. 운전대가 아니야.', '방향타는 기수를 좌우로 돌립니다(요). 선회를 이끄는 것은 방향타가 아니라 기울기입니다.') };
 
   // 조종간: 끌거나 화살표 키를 누르고 있는 동안만 기운다. 놓으면 가운데로 돌아온다. x 오른쪽 = 오른쪽으로 기울이기, y 아래 = 당기기 (진짜 조종간과 같다)
   let pid = null, px = 0, py = 0, kx = 0, ky = 0, sx = 0, sy = 0, pedKey = false;
@@ -58,12 +58,12 @@ SCENES.turn = (() => {
   // 오른쪽 날개 끝이 오르내리고(갸우뚱), 꼬리가 오르내리고(끄덕끄덕), 코가 좌우로 간다(도리도리). + 쪽: 오른쪽 날개가 내려감, 꼬리가 내려감(코가 들림), 코가 오른쪽으로
   const WT = wingAt(A320.wing.tip), cRoll = curl(V(0, 0, WT[2] + WT[3] / 2), X, DN, RW), cPitch = curl(V(0, 0, OZ), Z, DN, RT), cYaw = curl(V(0, NOSE, OZ), FWD, X, RN);
   const tag = (long, short) => { const n = note(long); let hot = false; return { at(p, on, k, dx, dy) { n.set(NARROW() || SIDEWAYS() ? short : long); if (on !== hot) { hot = on; n.el.classList.toggle('turn-hot', on); } n.at(p, k, dx, dy); } }; };
-  const nRoll = tag('갸우뚱 · 에일러론', '갸우뚱'), nPitch = tag('끄덕끄덕 · 승강키', '끄덕끄덕'), nYaw = tag('도리도리 · 꼬리의 방향키', '도리도리');
+  const nRoll = tag(tell('갸우뚱 · 에일러론', '롤 · 에일러론'), tell('갸우뚱', '롤')), nPitch = tag(tell('끄덕끄덕 · 승강키', '피치 · 승강타'), tell('끄덕끄덕', '피치')), nYaw = tag(tell('도리도리 · 꼬리의 방향키', '요 · 방향타'), tell('도리도리', '요'));
   // 뜨는 힘: 등에 서서 날개에 수직으로. 기울면 위로 향한 몫이 여전히 무게와 같도록 1 ÷ cos 기울기 배로 길어진다 (그래야 가라앉지 않고 돈다. 25° 면 1.1배). 그 옆으로 향한 몫을 하늘색 화살표로 따로 그리고, 두 화살표의 머리를 점선으로 잇는다
-  const lift = paperArrow(CORAL, .8, decoP), tug = paperArrow(SKY, .6), fall = inkLines(1, AXIS, 1.4, [.5, .4]), nLift = note('뜨는 힘', 'big'), nSide = note('옆으로 끄는 힘', 'hand sky');
+  const lift = paperArrow(CORAL, .8, decoP), tug = paperArrow(SKY, .6), fall = inkLines(1, AXIS, 1.4, [.5, .4]), nLift = note(tell('뜨는 힘', '양력'), 'big'), nSide = note(tell('옆으로 끄는 힘', '수평 성분'), 'hand sky');
   for (const a of [lift, tug]) { a.fill.material.depthTest = false; a.edge.m.depthTest = false; }
   // 앞으로 갈 길: 코앞에서 시작해 수평인 면 위에 그린다. 비행기가 아니라 세상에 놓여서, 방향키로 코를 돌려도 따라 돌지 않는다
-  const path = inkLines(NP, INK, 2.2, [1.5, 1.1]), tip = inkLines(2, INK, 2.2), nPath = note('앞으로 갈 길', 'hand turn-ink');
+  const path = inkLines(NP, INK, 2.2, [1.5, 1.1]), tip = inkLines(2, INK, 2.2), nPath = note(tell('앞으로 갈 길', '비행 경로'), 'hand turn-ink');
   const v1 = V(), v2 = V(), root = V(), top = V(), LINES = [axes, mast, cRoll.L, cPitch.L, cYaw.L, fall, path, tip], TAGS = [nRoll, nPitch, nYaw], NOTES = [nLift, nSide, nPath];
   const hide = () => { for (const L of LINES) L.show(0); lift.put(v1, v1, 0, 0); tug.put(v1, v1, 0, 0); for (const n of TAGS) n.at(v1, false, 0); for (const n of NOTES) n.at(v1, 0); };
   // 조종간과 발판을 놓고 수평으로. 들어설 때와 나갈 때 쓴다

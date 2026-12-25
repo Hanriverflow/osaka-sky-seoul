@@ -41,6 +41,8 @@ const goTo = i => scrollTo({ top: CH[i].at / TRACK * scrollMax(), behavior: CALM
 const SCENES = {};
 // 비행기의 자세. y: 높이(m) / pitch·roll·yaw: 기수를 든 각·오른쪽으로 기운 각·기수를 오른쪽으로 돌린 각(rad) / gear…rud: 움직이는 부품(act) / fan: 팬이 도는 빠르기 / bob: 둥실거림
 const REST = { y: 0, pitch: 0, roll: 0, yaw: 0, gear: 0, flap: 0, sp: 0, ail: 0, elev: 0, rud: 0, fan: 1, bob: 1 }, pose = { ...REST }, want = { ...REST }, wt = CH.map(() => 0);
+{ let at = null; try { at = sessionStorage.getItem('osaka-plane-at'); sessionStorage.removeItem('osaka-plane-at'); } catch { /* 저장소 사용 불가 */ } if (at) scrollTo({ top: +at * scrollMax(), behavior: 'instant' }); }   // 말투를 바꿔 다시 열었으면 보던 자리로 간다
+if (GROWN) DOTS.forEach((d, i) => d.setAttribute('aria-label', CH[i].el.querySelector('h1, h2').textContent.replace(/\s+/g, ' ').trim()));
 let hinted = false;                              // 도움말을 치웠는지
 function updateStory(dt, now) {
   const u = progress() * TRACK, to = smooth(.26, 1.22, u) * (1 - smooth(2.18, 3.04, u));   // 흩어짐: 처음에는 0, 둘째 장에서 1, 셋째 장에서 다시 0

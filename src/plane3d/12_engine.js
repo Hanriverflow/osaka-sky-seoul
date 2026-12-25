@@ -91,8 +91,8 @@ SCENES.engine = (() => {
   marks.done([-.7, .3, 2.5, 4.3].reduce((i, z) => mark(marks, i, BY, z, .5), 0)); hotMarks.done(mark(hotMarks, 0, CO, 5.05, .6)); for (const L of [marks, hotMarks]) { L.m.depthTest = false; L.m.transparent = true; L.o.renderOrder = 5; }
 
   // ── 힘과 이름표
-  const AY = -1.95, ARROW = 2.4, push = paperArrow(GOLD, .3, G), back = paperArrow(SKY, .3, G), nPush = note('엔진은 앞으로', 'hand gold'), nBack = note('공기는 뒤로', 'hand sky'), nShaft = note('이 막대가 팬을 돌려');
-  const TOPY = 1.62, LOWY = -2.55, SHAFTZ = 2.8, STEPS = [['① 빨아들이고', .55, fan.position.z, .78], ['② 꾹 누르고', 1.9, 2.5, .35], ['③ 불태우고', 3.15, 3.23, .355], ['④ 내뿜어', 4.5, 4.42, .51]].map(([t, z, tz, tr]) => ({ n: note(t), z, tz, tr }));
+  const AY = -1.95, ARROW = 2.4, push = paperArrow(GOLD, .3, G), back = paperArrow(SKY, .3, G), nPush = note(tell('엔진은 앞으로', '추력'), 'hand gold'), nBack = note(tell('공기는 뒤로', '배기'), 'hand sky'), nShaft = note(tell('이 막대가 팬을 돌려', '저압 축이 팬을 구동'));
+  const TOPY = 1.62, LOWY = -2.55, SHAFTZ = 2.8, STEPS = [[tell('① 빨아들이고', '① 흡입'), .55, fan.position.z, .78], [tell('② 꾹 누르고', '② 압축'), 1.9, 2.5, .35], [tell('③ 불태우고', '③ 연소'), 3.15, 3.23, .355], [tell('④ 내뿜어', '④ 팽창·배기'), 4.5, 4.42, .51]].map(([t, z, tz, tr]) => ({ n: note(t), z, tz, tr }));
   // 이름표에서 그 자리까지 긋는 가는 선과 끝의 점. 팬과 단면 그림 위에 늘 보이게, 맨 나중에 그린다
   const lead = inkLines(5, INK, 1.1, null, G), ends = inkDots(5, 5, G); for (const m of [lead.m, ends.m]) m.depthTest = false; lead.m.transparent = true; lead.o.renderOrder = ends.o.renderOrder = 6;
   // 이름표 넷이 옆으로 나란히 들어가지 않으면 층을 나눠 단다. tiers: 몇 층으로, rise: 한 층의 높이(m)
@@ -106,14 +106,15 @@ SCENES.engine = (() => {
   const tons = f => { const t = f / G0 / 1000; return t < 3 ? Math.round(t * 2) / 2 : Math.round(t); }, ELEPHANT = 6;   // 큰 코끼리 한 마리가 6톤쯤
   // 세는 말. 단위가 붙은 숫자(12톤, 13바퀴)는 숫자로 적고, 몇 개 가운데 몇 개는 말로 적는다
   const COUNT = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두', '열세'], PART = ['', '하나는', '둘은', '셋은', '넷은', '다섯은', '여섯은', '일곱은', '여덟은', '아홉은', '열은'], coldPct = Math.round(engineAt().share * 100);
-  const power = gauge('engine-bar', n => `끝까지 밀 때의 ${n}%. 그 가운데 팬이 민 찬 바람이 ${coldPct}%`);
+  const power = gauge('engine-bar', n => tell(`끝까지 밀 때의 ${n}%. 그 가운데 팬이 민 찬 바람이 ${coldPct}%`, `최대 추력의 ${n}%. 그 가운데 팬의 몫이 ${coldPct}%`));
   bar.style.setProperty('--fan', `${(engineAt().share * 100).toFixed(1)}%`);
+  const fV = fact('engine-v');
   function show(lev) {
     shown = lev; const e = E = engineAt(lev / 100), t = tons(e.thrust), rps = Math.round(e.rpm1 / 60), m = lev <= 10 ? 0 : lev < 70 ? 1 : lev < 100 ? 2 : 3;
-    oT.textContent = `${t}톤`; oR.textContent = `1초에 ${rps}바퀴`; oA.textContent = `1초에 약 ${Math.round(e.mdot / 10 - 1e-6) * 10}kg`;   // 어림값이라 딱 가운데면 내려 적는다
-    power(e.thrust / ENGINE.thrust); input.setAttribute('aria-valuetext', `미는 힘 ${t}톤, 팬은 1초에 ${rps}바퀴`);
-    say(m || `0:${rps}`, [`살살 돌 때도 팬은 1초에 ${rps}바퀴나 돌아.`, `공기 알갱이 ${COUNT[BPR + 1]} 개 가운데 ${COUNT[BPR]} 개는 바깥 길로 가. 불 속으로는 한 개만 가.`,
-      `미는 힘 열 가운데 ${PART[Math.round(e.share * 10)]} 팬이 민 찬 바람이야. 뜨거운 불은 팬을 돌리는 일을 해.`, `끝까지 밀었어! 엔진 하나가 ${t}톤, 코끼리 ${COUNT[Math.round(t / ELEPHANT)]} 마리를 들 만큼 세게 밀어.`][m]);
+    oT.textContent = tell(`${t}톤`, `${(e.thrust / 1000).toFixed(0)}kN`); oR.textContent = tell(`1초에 ${rps}바퀴`, `${Math.round(e.rpm1 / 10) * 10}rpm`); oA.textContent = tell(`1초에 약 ${Math.round(e.mdot / 10 - 1e-6) * 10}kg`, `약 ${Math.round(e.mdot / 10 - 1e-6) * 10}kg/s`);   // 어림값이라 딱 가운데면 내려 적는다
+    power(e.thrust / ENGINE.thrust); input.setAttribute('aria-valuetext', tell(`미는 힘 ${t}톤, 팬은 1초에 ${rps}바퀴`, `추력 ${(e.thrust / 1000).toFixed(0)}킬로뉴턴, 팬은 1초에 ${rps}바퀴`));
+    fV(`약 ${Math.round(e.vFan / 10) * 10}m/s`); say(m || `0:${rps}`, [tell(`살살 돌 때도 팬은 1초에 ${rps}바퀴나 돌아.`, `저출력에서도 팬은 1초에 ${rps}바퀴 돕니다.`), tell(`공기 알갱이 ${COUNT[BPR + 1]} 개 가운데 ${COUNT[BPR]} 개는 바깥 길로 가. 불 속으로는 한 개만 가.`, `바이패스비 ${BPR}:1. 들어온 공기의 ${BPR + 1}분의 ${BPR}는 연소실을 거치지 않고 바깥 통로로 나갑니다.`),
+      tell(`미는 힘 열 가운데 ${PART[Math.round(e.share * 10)]} 팬이 민 찬 바람이야. 뜨거운 불은 팬을 돌리는 일을 해.`, `추력의 약 ${Math.round(e.share * 100)}%는 팬이 만듭니다. 연소 가스는 주로 터빈을 돌려 팬을 구동합니다.`), tell(`끝까지 밀었어! 엔진 하나가 ${t}톤, 코끼리 ${COUNT[Math.round(t / ELEPHANT)]} 마리를 들 만큼 세게 밀어.`, `최대 이륙 추력입니다. 엔진 하나가 ${(e.thrust / 1000).toFixed(0)}kN, 약 ${t}톤의 힘을 냅니다.`)][m]);
   }
   const read = () => { const lev = +input.value; if (lev !== shown) show(lev); return E; };   // 레버를 읽는다. 바뀌었을 때만 다시 셈하고 조작판의 글을 고친다
   read();

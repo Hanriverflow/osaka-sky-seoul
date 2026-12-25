@@ -13,7 +13,7 @@ SCENES.end = (() => {
   return {
     drive(want, dt) { if (!CALM) t += dt; want.y = 2.4; want.pitch = 5 * D2R; want.roll = 7 * Math.sin(t * .45) * D2R; want.yaw = 3 * Math.sin(t * .45 - .5) * D2R; want.fan = 2.6; },
     draw(w) {
-      G.visible = w > 0; if (!w) return; const k = smooth(.25, 1, w); say(0, '하늘에서 날개 뒤 플랩이 스르륵 나오면, 곧 내린다는 뜻이야. 다음에 타면 꼭 찾아봐!');
+      G.visible = w > 0; if (!w) return; const k = smooth(.25, 1, w); say(0, tell('하늘에서 날개 뒤 플랩이 스르륵 나오면, 곧 내린다는 뜻이야. 다음에 타면 꼭 찾아봐!', '다음에 창가에 앉으면 날개를 보세요. 플랩이 펴지기 시작하면 착륙이 가까워진 것입니다.'));
       for (const b of birds) { const f = Math.sin(t * 5 + b.a); b.p.setY(20, 1.35 + f * .75); b.p.setY(23, 1.4 + f * .75); b.p.needsUpdate = true; b.m.position.set(b.x + Math.sin(t * .6 + b.a) * .8, lerp(PAPER_Y, b.y + 1.2 + Math.sin(t * .9 + b.a) * .6, k), b.z + Math.sin(t * .4 + b.a * 2) * 1.2); b.m.rotation.set(.08, Math.PI, .16 * Math.sin(t * .6 + b.a + 1.2)); b.m.scale.setScalar(b.s * Math.max(k, .001)); }
       for (const [i, c] of clouds.entries()) { const u = (c.t + t / T0) % 1; c.m.position.set(c.x, c.y, i % 2 ? lerp(10, 80, u) : lerp(-26, 48, u)); c.m.material.opacity = k * smooth(0, .18, u) * (1 - smooth(.8, 1, u)); }
     },

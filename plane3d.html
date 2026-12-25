@@ -27,6 +27,10 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
 } }
 </script>
+<script>
+// 아이용과 어른용 가운데 무엇을 보여 줄지 글이 나오기 전에 정한다 (01_talk)
+{ let t = new URLSearchParams(location.search).get('for'); try { if (!/^(kids|adult)$/.test(t)) t = localStorage.getItem('osaka-plane-talk'); } catch { /* 저장소 사용 불가 */ } document.documentElement.classList.toggle('grown', t === 'adult'); }
+</script>
 <style>
 :root {
   --paper: #fbf6ec; --paper-2: #f3eadb; --ink: #22305a; --ink-2: #555d7c; --line: #d9cdb8;
@@ -268,6 +272,27 @@ input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 
 @media (pointer: coarse) and (min-aspect-ratio: 1001/1000) { #dots { right: 4px; } #dots button { width: 40px; height: 32px; } }
 /* 낮은 화면에서는 점 열 개가 소리 단추에 닿지 않게 촘촘히 놓는다 */
 @media (min-aspect-ratio: 1001/1000) and (max-height: 440px) { #dots button { height: 26px; } }
+/* 세워 든 작은 휴대폰에서는 점 열 개가 조작판에 닿지 않게 위로 올리고 촘촘히 놓는다 */
+@media (max-width: 759.98px) and (min-height: 480px) and (max-height: 760px) { #dots { top: 43%; } #dots button { height: 21px; } }
+
+/* 말투. 글은 둘 다 적혀 있고 고른 쪽만 보인다. 어른용은 손글씨 대신 본문 글꼴을 쓰고, 조작판에 수치를 더 보여 준다 */
+html:not(.grown) .g, html.grown .k { display: none !important; }
+#talk { display: inline-flex; gap: 2px; margin-left: 14px; vertical-align: baseline; pointer-events: auto; }
+#talk button { position: relative; padding: 2px 8px; border: 1px solid transparent; border-radius: 99px; background: none; font: 13.5px/1.3 var(--sans); color: var(--ink-2); cursor: pointer; }
+#talk button::before { content: ""; position: absolute; inset: -10px -1px; }
+#talk button[aria-pressed="true"] { border-color: var(--line); background: #fffaf0; color: var(--ink); font-weight: 700; }
+.grown .say { font: 16.5px/1.6 var(--serif); min-height: 3.2em; margin-top: .7em; }
+.grown .say b { font: inherit; }
+.grown .note.hand { font: 700 15px/1.2 var(--serif); }
+.grown .note.hand b { font: inherit; }
+.grown #hint { font: 15px var(--sans); transform: translateX(-50%); }
+.facts { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; grid-auto-columns: 1fr; }
+@media (max-width: 759.98px), (max-height: 560px) {
+  .grown .say { font-size: 14.5px; line-height: 1.5; min-height: 3em; margin-top: .4em; }
+  .facts dt { font-size: 12px; } .facts dd { font-size: 15.5px; } .facts { margin-top: 4px; }
+  .grown .ctl[data-ch="engine"] .nums { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-height: 560px) { .facts { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; } }
 </style>
 </head>
@@ -278,52 +303,53 @@ input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 
 <div id="veil" aria-hidden="true"></div>
 <header id="top">
   <a href="index.html">← 오사카에서 집으로</a>
+  <span id="talk" role="group" aria-label="설명의 말투"><button type="button" data-for="kids">아이용</button><button type="button" data-for="adult">어른용</button></span>
   <div class="chs">
     <section class="ch on" data-ch="intro">
-      <h1>비행기는 <br>어떻게 날까?</h1>
-      <p class="lead">우리가 타고 온 비행기야. 이리저리 돌려 보면서 구석구석 살펴보자.</p>
+      <h1><span class="k">비행기는 <br>어떻게 날까?</span><span class="g">비행기가 <br>나는 원리</span></h1>
+      <p class="lead"><span class="k">우리가 타고 온 비행기야. 이리저리 돌려 보면서 구석구석 살펴보자.</span><span class="g">에어버스 A320은 길이 37.6m, 폭 35.8m, 이륙 무게 60톤이 넘는 기계입니다. 끌어서 돌려 보면서 구조부터 살펴보겠습니다.</span></p>
     </section>
     <section class="ch" data-ch="parts">
-      <h2>하나씩 <br>떼어 보면</h2>
-      <p class="lead">비행기는 이렇게 여러 부품이 모여서 만들어져. 궁금한 부품이나 이름표를 눌러 봐. 무슨 일을 하는지 알려 줄게.</p>
+      <h2><span class="k">하나씩 <br>떼어 보면</span><span class="g">부품으로 <br>나눠 보면</span></h2>
+      <p class="lead"><span class="k">비행기는 이렇게 여러 부품이 모여서 만들어져. 궁금한 부품이나 이름표를 눌러 봐. 무슨 일을 하는지 알려 줄게.</span><span class="g">주요 부품 21가지를 나눠 놓았습니다. 부품이나 이름표를 누르면 하는 일을 볼 수 있습니다.</span></p>
     </section>
     <section class="ch" data-ch="whole">
-      <h2>다시 <br>하나로</h2>
-      <p class="lead">부품이 모두 제자리에 딱 맞게 모이면, 하늘을 나는 비행기가 돼. 그런데 이 무거운 게 어떻게 하늘에 뜰까?</p>
+      <h2><span class="k">다시 <br>하나로</span><span class="g">무엇이 <br>띄우는가</span></h2>
+      <p class="lead"><span class="k">부품이 모두 제자리에 딱 맞게 모이면, 하늘을 나는 비행기가 돼. 그런데 이 무거운 게 어떻게 하늘에 뜰까?</span><span class="g">모든 부품은 네 가지 힘을 다스리기 위해 있습니다. 이제 그 힘이 어떻게 생기고 균형을 이루는지 차례로 보겠습니다.</span></p>
     </section>
     <section class="ch" data-ch="forces">
-      <h2>네 가지 <br>힘</h2>
-      <p class="lead">달리고 나는 비행기는 네 가지 힘을 받아. 위로 <span class="nb">뜨는 힘(양력)</span>, 아래로 당기는 <span class="nb">무게(중력)</span>, 앞으로 <span class="nb">미는 힘(추력)</span>, 공기가 <span class="nb">막는 힘(항력)</span>이야. 화살표가 길수록 센 힘이야.</p>
+      <h2><span class="k">네 가지 <br>힘</span><span class="g">네 가지 <br>힘</span></h2>
+      <p class="lead"><span class="k">달리고 나는 비행기는 네 가지 힘을 받아. 위로 <span class="nb">뜨는 힘(양력)</span>, 아래로 당기는 <span class="nb">무게(중력)</span>, 앞으로 <span class="nb">미는 힘(추력)</span>, 공기가 <span class="nb">막는 힘(항력)</span>이야. 화살표가 길수록 센 힘이야.</span><span class="g"><span class="nb">양력과 중력</span>, <span class="nb">추력과 항력</span>이 짝을 이룹니다. 등속 수평 비행에서는 두 짝이 각각 균형을 이룹니다. 화살표 길이는 힘의 크기입니다.</span></p>
       <p class="say" id="forces-say" aria-live="polite"></p>
     </section>
     <section class="ch" data-ch="wing">
-      <h2>날개가 <br>하는 일</h2>
-      <p class="lead">날개를 싹둑 잘라서 옆에서 보자. 날개는 지나가는 공기를 아래로 밀어 내려. 그러면 공기가 날개를 위로 밀어 올려 줘. 나란히 출발한 점들을 봐. 날개 위로 간 공기가 더 빨리 지나가.</p>
+      <h2><span class="k">날개가 <br>하는 일</span><span class="g">양력이 <br>생기는 법</span></h2>
+      <p class="lead"><span class="k">날개를 싹둑 잘라서 옆에서 보자. 날개는 지나가는 공기를 아래로 밀어 내려. 그러면 공기가 날개를 위로 밀어 올려 줘. 나란히 출발한 점들을 봐. 날개 위로 간 공기가 더 빨리 지나가.</span><span class="g">날개는 공기를 아래로 꺾고 그 반작용으로 양력을 얻습니다. 압력으로 보면 윗면이 낮고 아랫면이 높습니다. 위아래로 갈라진 공기가 뒤에서 동시에 만난다는 설명은 틀렸습니다. 윗면 공기가 먼저 도착합니다.</span></p>
       <p class="say" id="wing-say" aria-live="polite"></p>
     </section>
     <section class="ch" data-ch="engine">
-      <h2>엔진은 <br>커다란 선풍기</h2>
-      <p class="lead">풍선을 불었다 놓으면 바람은 뒤로, 풍선은 앞으로 날아가지? 엔진도 공기를 뒤로 세게 내던져서 앞으로 가. 반으로 갈라서 속을 보자.</p>
+      <h2><span class="k">엔진은 <br>커다란 선풍기</span><span class="g">터보팬 <br>엔진</span></h2>
+      <p class="lead"><span class="k">풍선을 불었다 놓으면 바람은 뒤로, 풍선은 앞으로 날아가지? 엔진도 공기를 뒤로 세게 내던져서 앞으로 가. 반으로 갈라서 속을 보자.</span><span class="g">많은 공기를 뒤로 가속하고 그 반작용으로 추력을 얻습니다. 같은 추력이라면 많은 공기를 천천히 미는 쪽이 효율이 높아서, 여객기 엔진은 팬이 큽니다.</span></p>
       <p class="say" id="engine-say" aria-live="polite"></p>
     </section>
     <section class="ch" data-ch="turn">
-      <h2>방향 <br>바꾸기</h2>
-      <p class="lead">고개를 갸우뚱, 끄덕끄덕, 도리도리 해 봐. 비행기도 날개와 꼬리에 달린 작은 판으로 똑같이 움직여. 조종간을 움직여 보자.</p>
+      <h2><span class="k">방향 <br>바꾸기</span><span class="g">세 축의 <br>조종</span></h2>
+      <p class="lead"><span class="k">고개를 갸우뚱, 끄덕끄덕, 도리도리 해 봐. 비행기도 날개와 꼬리에 달린 작은 판으로 똑같이 움직여. 조종간을 움직여 보자.</span><span class="g">비행기는 롤, 피치, 요 세 축으로 움직입니다. 날개와 꼬리의 조종면이 각 축을 맡습니다. 사이드스틱과 페달을 움직여 보세요.</span></p>
       <p class="say" id="turn-say" aria-live="polite"></p>
     </section>
     <section class="ch" data-ch="phases">
-      <h2>뜰 때와 <br>내릴 때</h2>
-      <p class="lead">날개는 때에 따라 모양을 바꿔. 느리게 날아야 할 때는 넓고 둥글게 펼치고, 빨리 날 때는 작고 매끈하게 접어.</p>
+      <h2><span class="k">뜰 때와 <br>내릴 때</span><span class="g">이륙, 순항, <br>착륙</span></h2>
+      <p class="lead"><span class="k">날개는 때에 따라 모양을 바꿔. 느리게 날아야 할 때는 넓고 둥글게 펼치고, 빨리 날 때는 작고 매끈하게 접어.</span><span class="g">양력은 속도의 제곱에 비례하므로 느릴 때는 날개 모양을 바꿔 모자란 양력을 채웁니다. 단계마다 날개가 어떻게 달라지는지 비교해 보세요.</span></p>
       <p class="say" id="phases-say" aria-live="polite"></p>
     </section>
     <section class="ch" data-ch="inside">
-      <h2>몸통 속 <br>구경하기</h2>
-      <p class="lead">비행기 속에는 무엇이 숨어 있을까? 사람이 타는 곳, 짐이 타는 곳, 기름이 타는 곳이 다 따로 있어.</p>
+      <h2><span class="k">몸통 속 <br>구경하기</span><span class="g">동체 <br>내부</span></h2>
+      <p class="lead"><span class="k">비행기 속에는 무엇이 숨어 있을까? 사람이 타는 곳, 짐이 타는 곳, 기름이 타는 곳이 다 따로 있어.</span><span class="g">객실 바닥을 사이에 두고 위는 승객, 아래는 화물이 차지합니다. 연료는 날개와 그 사이의 중앙 탱크에 싣습니다.</span></p>
       <p class="say" id="inside-say" aria-live="polite"></p>
     </section>
     <section class="ch" data-ch="end">
-      <h2>이제 <br>날아 볼까?</h2>
-      <p class="lead">엔진은 공기를 뒤로, 날개는 공기를 아래로 밀어. 작은 부품들이 힘을 모아 우리를 집까지 데려다줬어.</p>
+      <h2><span class="k">이제 <br>날아 볼까?</span><span class="g">다시 <br>하늘로</span></h2>
+      <p class="lead"><span class="k">엔진은 공기를 뒤로, 날개는 공기를 아래로 밀어. 작은 부품들이 힘을 모아 우리를 집까지 데려다줬어.</span><span class="g">공기를 뒤로 밀어 추력을, 아래로 밀어 양력을 얻습니다. 비행기는 뉴턴의 법칙 위에서 납니다.</span></p>
       <p class="say" id="end-say" aria-live="polite"></p>
     </section>
   </div>
@@ -337,62 +363,66 @@ input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 
 <div id="notes" aria-hidden="true"></div>
 <aside id="panel" aria-label="조작판">
   <div class="ctl" data-ch="forces">
-    <label class="row" for="forces-v"><span>얼마나 빨리 달릴까?</span><output id="forces-v-out" for="forces-v" aria-live="off">시속 0km</output></label>
+    <label class="row" for="forces-v"><span><span class="k">얼마나 빨리 달릴까?</span><span class="g">활주 속도</span></span><output id="forces-v-out" for="forces-v" aria-live="off">시속 0km</output></label>
     <input id="forces-v" type="range" min="0" max="320" step="2" value="0">
-    <div class="row sub"><span id="forces-lift-t">뜨는 힘 0톤</span><span class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="무게에 견준 뜨는 힘"><i id="forces-lift"></i></span><span id="forces-w"></span></div>
+    <div class="row sub"><span id="forces-lift-t">뜨는 힘 0톤</span><span class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="무게에 견준 뜨는 힘" data-g="무게 대비 양력"><i id="forces-lift"></i></span><span id="forces-w"></span></div>
+    <dl class="nums facts g"><div><dt>받음각</dt><dd id="forces-deg">–</dd></div><div><dt>양력 계수</dt><dd id="forces-cl">–</dd></div><div><dt>양항비</dt><dd id="forces-ld">–</dd></div></dl>
     <div class="seg"><button type="button" id="forces-go">출발!</button></div>
   </div>
   <div class="ctl" data-ch="wing">
-    <label class="row" for="wing-aoa"><span>날개를 얼마나 세울까?</span><output id="wing-aoa-out" for="wing-aoa" aria-live="off">5°</output></label>
+    <label class="row" for="wing-aoa"><span><span class="k">날개를 얼마나 세울까?</span><span class="g">받음각</span></span><output id="wing-aoa-out" for="wing-aoa" aria-live="off">5°</output></label>
     <input id="wing-aoa" type="range" min="-2" max="22" step="1" value="5">
-    <div class="row sub"><span>뜨는 힘</span><span class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="뜨는 힘의 크기"><i id="wing-lift"></i></span></div>
+    <div class="row sub"><span><span class="k">뜨는 힘</span><span class="g">양력</span></span><span class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="뜨는 힘의 크기" data-g="양력의 크기"><i id="wing-lift"></i></span></div>
+    <dl class="nums facts g"><div><dt>양력 계수</dt><dd id="wing-cl">–</dd></div><div><dt>윗면의 흐름</dt><dd id="wing-flow">–</dd></div></dl>
   </div>
   <div class="ctl" data-ch="engine">
-    <label class="row" for="engine-lever"><span>엔진을 얼마나 세게 돌릴까?</span></label>
-    <div class="row sub lever"><span>살살</span><input id="engine-lever" type="range" min="0" max="100" step="5" value="60"><span>힘껏</span></div>
+    <label class="row" for="engine-lever"><span><span class="k">엔진을 얼마나 세게 돌릴까?</span><span class="g">추력 레버</span></span></label>
+    <div class="row sub lever"><span><span class="k">살살</span><span class="g">최소</span></span><input id="engine-lever" type="range" min="0" max="100" step="5" value="60"><span><span class="k">힘껏</span><span class="g">최대</span></span></div>
     <dl class="nums">
-      <div><dt>엔진 하나의 힘</dt><dd id="engine-thrust"></dd></div>
-      <div><dt>팬이 도는 빠르기</dt><dd id="engine-rps"></dd></div>
-      <div><dt>삼키는 공기</dt><dd id="engine-air"></dd></div>
+      <div><dt><span class="k">엔진 하나의 힘</span><span class="g">엔진 1기 추력</span></dt><dd id="engine-thrust"></dd></div>
+      <div><dt><span class="k">팬이 도는 빠르기</span><span class="g">팬 회전수</span></dt><dd id="engine-rps"></dd></div>
+      <div><dt><span class="k">삼키는 공기</span><span class="g">흡입 공기</span></dt><dd id="engine-air"></dd></div>
+      <div class="g"><dt>팬 배기 속도</dt><dd id="engine-v"></dd></div>
     </dl>
-    <div class="row sub share"><span class="cold">팬이 민 찬 바람</span><span class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="엔진이 미는 힘"><i id="engine-bar"></i></span><span class="hot">뜨거운 바람</span></div>
+    <div class="row sub share"><span class="cold"><span class="k">팬이 민 찬 바람</span><span class="g">팬(바이패스)</span></span><span class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="엔진이 미는 힘" data-g="엔진 추력"><i id="engine-bar"></i></span><span class="hot"><span class="k">뜨거운 바람</span><span class="g">코어 배기</span></span></div>
   </div>
   <div class="ctl" data-ch="turn">
     <div class="turn-box">
       <div>
-        <span class="turn-cap">조종간</span>
-        <div class="turn-pad" id="turn-pad" tabindex="0" role="application" aria-roledescription="조종간" data-keys aria-label="조종간. 화살표 키를 누르고 있는 동안 움직여. 왼쪽과 오른쪽 키는 옆으로 기울이기, 위 키는 밀기, 아래 키는 당기기야.">
+        <span class="turn-cap"><span class="k">조종간</span><span class="g">사이드스틱</span></span>
+        <div class="turn-pad" id="turn-pad" tabindex="0" role="application" aria-roledescription="조종간" data-keys aria-label="조종간. 화살표 키를 누르고 있는 동안 움직여. 왼쪽과 오른쪽 키는 옆으로 기울이기, 위 키는 밀기, 아래 키는 당기기야." data-g="사이드스틱. 화살표 키를 누르고 있는 동안 움직입니다. 왼쪽과 오른쪽 키는 기울이기, 위 키는 밀기, 아래 키는 당기기입니다.">
           <span class="t" aria-hidden="true">밀기</span><span class="l" aria-hidden="true">왼쪽</span><span class="r" aria-hidden="true">오른쪽</span><span class="b" aria-hidden="true">당기기</span><i id="turn-knob"></i>
         </div>
       </div>
       <div class="turn-side">
-        <dl class="nums"><div><dt>기울기</dt><dd id="turn-bank">0°</dd></div><div id="turn-rad-box" style="visibility:hidden"><dt>원 가운데까지</dt><dd id="turn-rad">약 3km</dd></div></dl>
-        <div class="row sub"><span>왼발</span><label for="turn-rud">발판</label><span>오른발</span></div>
+        <dl class="nums"><div><dt>기울기</dt><dd id="turn-bank">0°</dd></div><div id="turn-rad-box" style="visibility:hidden"><dt><span class="k">원 가운데까지</span><span class="g">선회 반지름</span></dt><dd id="turn-rad">약 3km</dd></div></dl>
+        <div class="row sub"><span><span class="k">왼발</span><span class="g">왼쪽</span></span><label for="turn-rud"><span class="k">발판</span><span class="g">페달</span></label><span><span class="k">오른발</span><span class="g">오른쪽</span></span></div>
         <input id="turn-rud" type="range" min="-1" max="1" step=".05" value="0" aria-valuetext="가운데">
-        <div class="seg"><button type="button" id="turn-level">반듯하게</button></div>
+        <div class="seg"><button type="button" id="turn-level"><span class="k">반듯하게</span><span class="g">수평으로</span></button></div>
       </div>
     </div>
   </div>
   <div class="ctl" data-ch="phases">
-    <div class="seg" role="group" aria-label="언제의 날개를 볼까?">
-      <button type="button" id="phases-0" aria-pressed="false">뜰 때</button>
-      <button type="button" id="phases-1" aria-pressed="true">날아갈 때</button>
-      <button type="button" id="phases-2" aria-pressed="false">내릴 때</button>
-      <button type="button" id="phases-3" aria-pressed="false">땅에 닿으면</button>
+    <div class="seg" role="group" aria-label="언제의 날개를 볼까?" data-g="비행 단계">
+      <button type="button" id="phases-0" aria-pressed="false"><span class="k">뜰 때</span><span class="g">이륙</span></button>
+      <button type="button" id="phases-1" aria-pressed="true"><span class="k">날아갈 때</span><span class="g">순항</span></button>
+      <button type="button" id="phases-2" aria-pressed="false"><span class="k">내릴 때</span><span class="g">접근</span></button>
+      <button type="button" id="phases-3" aria-pressed="false"><span class="k">땅에 닿으면</span><span class="g">접지</span></button>
     </div>
-    <div class="row"><span>빠르기</span><output id="phases-v" for="phases-0 phases-1 phases-2 phases-3"></output></div>
-    <div class="row sub"><span>엔진 힘</span><span class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="뜰 때에 견준 엔진의 힘"><i id="phases-power"></i></span></div>
-    <div class="row sub"><span>뜨는 힘</span><span class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="날 때에 견준 뜨는 힘"><i id="phases-lift"></i></span></div>
+    <div class="row"><span><span class="k">빠르기</span><span class="g">속도</span></span><output id="phases-v" for="phases-0 phases-1 phases-2 phases-3"></output></div>
+    <div class="row sub"><span><span class="k">엔진 힘</span><span class="g">추력</span></span><span class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="뜰 때에 견준 엔진의 힘" data-g="이륙 대비 추력"><i id="phases-power"></i></span></div>
+    <div class="row sub"><span><span class="k">뜨는 힘</span><span class="g">양력</span></span><span class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="날 때에 견준 뜨는 힘" data-g="비행 중 대비 양력"><i id="phases-lift"></i></span></div>
+    <dl class="nums facts g"><div><dt>양력 계수</dt><dd id="phases-cl">–</dd></div><div><dt>양항비</dt><dd id="phases-ld">–</dd></div></dl>
   </div>
   <div class="ctl" data-ch="inside">
-    <div class="row"><span>어디를 들여다볼까?</span></div>
-    <div class="seg" role="group" aria-label="어디를 들여다볼까?">
+    <div class="row"><span><span class="k">어디를 들여다볼까?</span><span class="g">볼 곳</span></span></div>
+    <div class="seg" role="group" aria-label="어디를 들여다볼까?" data-g="볼 곳">
       <button type="button" id="inside-0" aria-pressed="true">전체</button>
       <button type="button" id="inside-1" aria-pressed="false">조종실</button>
       <button type="button" id="inside-2" aria-pressed="false">객실</button>
-      <button type="button" id="inside-3" aria-pressed="false">짐칸</button>
-      <button type="button" id="inside-4" aria-pressed="false">기름통</button>
-      <button type="button" id="inside-5" aria-pressed="false">꼬리</button>
+      <button type="button" id="inside-3" aria-pressed="false"><span class="k">짐칸</span><span class="g">화물칸</span></button>
+      <button type="button" id="inside-4" aria-pressed="false"><span class="k">기름통</span><span class="g">연료</span></button>
+      <button type="button" id="inside-5" aria-pressed="false"><span class="k">꼬리</span><span class="g">APU</span></button>
     </div>
   </div>
   <div class="ctl" data-ch="end">
@@ -412,7 +442,7 @@ input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 
   <button type="button" aria-label="몸통 속 구경하기"></button>
   <button type="button" aria-label="이제 날아 볼까?"></button>
 </nav>
-<p id="hint">끌어서 돌려 보고, 아래로 내려 봐!</p>
+<p id="hint"><span class="k">끌어서 돌려 보고, 아래로 내려 봐!</span><span class="g">끌어서 돌리고, 아래로 내리세요</span></p>
 <div id="msg" role="alert"></div>
 
 <script type="module" id="app">
@@ -433,6 +463,26 @@ const HQ = !TOUCH;                              // 휴대폰에서는 가벼운 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), V2 = (x = 0, y = 0) => new THREE.Vector2(x, y), C = h => new THREE.Color(h);
 // 비행기에 적는 이름과 탄 날의 기본값, 그리고 고친 내용을 브라우저에 저장할 때 쓰는 이름
 const NAME = '', DATE = '', KEY = 'osaka-sky-seoul';
+
+// ---------------------------------------------------------------------
+//  말투: 아이용과 어른용. 그림과 계산은 같고 글과 보여 주는 수치만 다르다
+//  주소의 ?for=adult / ?for=kids 를 먼저 따르고, 없으면 지난번에 고른 것, 그것도 없으면 아이용이다. 정하는 일은 shell.html 의 첫 스크립트가 한다 (글이 바뀌며 번쩍이지 않게)
+//  화면 틀의 글은 shell.html 에 둘 다 적혀 있고 (.k 아이용, .g 어른용) 여기서 쓰지 않는 쪽을 지운다. 장면의 글은 tell(아이용, 어른용) 으로 고른다
+// ---------------------------------------------------------------------
+const GROWN = document.documentElement.classList.contains('grown'), tell = (kid, adult) => GROWN ? adult : kid;
+for (const e of document.querySelectorAll(GROWN ? '.k' : '.g')) e.remove();
+for (const e of document.querySelectorAll('[data-g]')) if (GROWN) e.setAttribute('aria-label', e.dataset.g);
+if (GROWN) document.title = document.title.replace('비행기는 어떻게 날까?', '비행기가 나는 원리');
+// 어른용 조작판에만 있는 수치. 자리가 없으면(아이용) 아무 일도 하지 않는다
+const fact = id => { const el = $(id); let was; return t => { if (el && t !== was) el.textContent = was = t; }; };
+// 말투를 바꾸면 페이지를 다시 연다. 보던 자리는 그대로 둔다 (11_story 가 되돌린다)
+for (const b of document.querySelectorAll('#talk button')) {
+  b.setAttribute('aria-pressed', (b.dataset.for === 'adult') === GROWN);
+  b.onclick = () => {
+    if ((b.dataset.for === 'adult') === GROWN) return; try { localStorage.setItem('osaka-plane-talk', b.dataset.for); sessionStorage.setItem('osaka-plane-at', scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight)); } catch { /* 저장소 사용 불가. 주소만으로도 말투는 바뀐다 */ }
+    const u = new URL(location.href); u.searchParams.set('for', b.dataset.for); location.replace(u);
+  };
+}
 
 // ---------------------------------------------------------------------
 //  무대: 종이 위에 띄운 비행기. 이 페이지에서 길이 단위는 m 이다
@@ -563,6 +613,31 @@ const PARTS = [
   { id: 'maingear', name: '뒷바퀴', n: 2, does: '내릴 때 비행기 무게를 받아 내. 날 때는 배 쪽으로 접혀 들어가.' },
   { id: 'antenna', name: '안테나', n: 5, does: '땅에 있는 관제탑이나 하늘의 위성과 이야기해.' },
 ];
+
+// 부품표의 어른용 이름과 설명. 이름표와 쪽지는 PARTS 를 읽으므로 여기서 바꿔 두면 된다
+if (GROWN) for (const [id, name, does] of [
+  ['fuselage', '동체', '승객과 화물을 싣는 원통형 압력 용기입니다. 순항 고도에서 안팎의 기압 차를 견딥니다.'],
+  ['cockpit', '조종실 창', '여러 겹의 유리로 만들어 압력과 새의 충돌을 견디고, 전기로 데워 얼음과 김을 막습니다.'],
+  ['belly', '벨리 페어링', '날개와 동체가 만나는 곳의 흐름을 정리해 항력을 줄입니다. 주 착륙장치도 이 부근에 접혀 들어갑니다.'],
+  ['wing', '주날개', '공기를 아래로 꺾어 보내고 그 반작용으로 양력을 얻습니다. 안쪽은 연료 탱크로 씁니다.'],
+  ['sharklet', '샤크렛', '날개 끝 소용돌이를 약하게 만들어 유도 항력과 연료 소모를 줄입니다.'],
+  ['slat', '슬랫', '앞전을 앞으로 내밀어 더 큰 받음각까지 흐름이 떨어지지 않게 합니다.'],
+  ['flap', '플랩', '날개의 휨과 넓이를 키워, 이착륙 때 낮은 속도에서도 필요한 양력을 냅니다.'],
+  ['spoiler', '스포일러', '윗면의 흐름을 끊어 양력을 줄이고 항력을 키웁니다. 선회할 때 에일러론도 돕습니다.'],
+  ['aileron', '에일러론', '좌우가 반대로 움직여 양력 차이를 만들고, 비행기를 옆으로 기울입니다(롤).'],
+  ['fairing', '플랩 트랙 덮개', '플랩을 움직이는 레일과 구동 장치를 감싸 항력을 줄입니다.'],
+  ['nacelle', '나셀', '엔진을 감싸는 덮개입니다. 팬으로 들어가는 공기를 고르게 하고 소음을 줄입니다.'],
+  ['fan', '팬', '지름 약 2m의 날개바퀴입니다. 엔진 추력의 대부분을 만듭니다.'],
+  ['nozzle', '배기 노즐', '터빈을 돌리고 나온 고온의 가스를 뒤로 내보냅니다.'],
+  ['pylon', '파일런', '엔진을 날개에 매달고 추력을 기체에 전합니다. 연료와 전기, 공기 배관도 지나갑니다.'],
+  ['fin', '수직 안정판', '기수가 좌우로 틀어지면 바람 쪽으로 되돌리는 힘을 냅니다.'],
+  ['rudder', '방향타', '기수를 좌우로 돌립니다(요). 옆바람 착륙이나 엔진 하나가 멈췄을 때 특히 중요합니다.'],
+  ['stabilizer', '수평 안정판', '기수의 위아래 균형을 잡습니다. 전체가 조금씩 움직여 트림을 맞춥니다.'],
+  ['elevator', '승강타', '꼬리에 걸리는 힘을 바꿔 기수를 올리거나 내립니다(피치).'],
+  ['nosegear', '앞 착륙장치', '지상에서 방향을 바꿀 때 씁니다. 이륙 뒤 앞쪽으로 접힙니다.'],
+  ['maingear', '주 착륙장치', '착륙 충격과 무게 대부분을 받습니다. 브레이크도 여기에 있습니다.'],
+  ['antenna', '안테나', '관제 교신, 항법, 위성 통신에 씁니다.'],
+]) Object.assign(PARTS.find(q => q.id === id), { name, does });
 
 // ---------------------------------------------------------------------
 //  비행기: Airbus A320neo (단위 m 로 만들고 0.001 배). 기수 −Z, 오른쪽 날개 +X
@@ -1266,6 +1341,8 @@ const goTo = i => scrollTo({ top: CH[i].at / TRACK * scrollMax(), behavior: CALM
 const SCENES = {};
 // 비행기의 자세. y: 높이(m) / pitch·roll·yaw: 기수를 든 각·오른쪽으로 기운 각·기수를 오른쪽으로 돌린 각(rad) / gear…rud: 움직이는 부품(act) / fan: 팬이 도는 빠르기 / bob: 둥실거림
 const REST = { y: 0, pitch: 0, roll: 0, yaw: 0, gear: 0, flap: 0, sp: 0, ail: 0, elev: 0, rud: 0, fan: 1, bob: 1 }, pose = { ...REST }, want = { ...REST }, wt = CH.map(() => 0);
+{ let at = null; try { at = sessionStorage.getItem('osaka-plane-at'); sessionStorage.removeItem('osaka-plane-at'); } catch { /* 저장소 사용 불가 */ } if (at) scrollTo({ top: +at * scrollMax(), behavior: 'instant' }); }   // 말투를 바꿔 다시 열었으면 보던 자리로 간다
+if (GROWN) DOTS.forEach((d, i) => d.setAttribute('aria-label', CH[i].el.querySelector('h1, h2').textContent.replace(/\s+/g, ' ').trim()));
 let hinted = false;                              // 도움말을 치웠는지
 function updateStory(dt, now) {
   const u = progress() * TRACK, to = smooth(.26, 1.22, u) * (1 - smooth(2.18, 3.04, u));   // 흩어짐: 처음에는 0, 둘째 장에서 1, 셋째 장에서 다시 0
@@ -1375,7 +1452,7 @@ SCENES.end = (() => {
   return {
     drive(want, dt) { if (!CALM) t += dt; want.y = 2.4; want.pitch = 5 * D2R; want.roll = 7 * Math.sin(t * .45) * D2R; want.yaw = 3 * Math.sin(t * .45 - .5) * D2R; want.fan = 2.6; },
     draw(w) {
-      G.visible = w > 0; if (!w) return; const k = smooth(.25, 1, w); say(0, '하늘에서 날개 뒤 플랩이 스르륵 나오면, 곧 내린다는 뜻이야. 다음에 타면 꼭 찾아봐!');
+      G.visible = w > 0; if (!w) return; const k = smooth(.25, 1, w); say(0, tell('하늘에서 날개 뒤 플랩이 스르륵 나오면, 곧 내린다는 뜻이야. 다음에 타면 꼭 찾아봐!', '다음에 창가에 앉으면 날개를 보세요. 플랩이 펴지기 시작하면 착륙이 가까워진 것입니다.'));
       for (const b of birds) { const f = Math.sin(t * 5 + b.a); b.p.setY(20, 1.35 + f * .75); b.p.setY(23, 1.4 + f * .75); b.p.needsUpdate = true; b.m.position.set(b.x + Math.sin(t * .6 + b.a) * .8, lerp(PAPER_Y, b.y + 1.2 + Math.sin(t * .9 + b.a) * .6, k), b.z + Math.sin(t * .4 + b.a * 2) * 1.2); b.m.rotation.set(.08, Math.PI, .16 * Math.sin(t * .6 + b.a + 1.2)); b.m.scale.setScalar(b.s * Math.max(k, .001)); }
       for (const [i, c] of clouds.entries()) { const u = (c.t + t / T0) % 1; c.m.position.set(c.x, c.y, i % 2 ? lerp(10, 80, u) : lerp(-26, 48, u)); c.m.material.opacity = k * smooth(0, .18, u) * (1 - smooth(.8, 1, u)); }
     },
@@ -1476,8 +1553,8 @@ SCENES.engine = (() => {
   marks.done([-.7, .3, 2.5, 4.3].reduce((i, z) => mark(marks, i, BY, z, .5), 0)); hotMarks.done(mark(hotMarks, 0, CO, 5.05, .6)); for (const L of [marks, hotMarks]) { L.m.depthTest = false; L.m.transparent = true; L.o.renderOrder = 5; }
 
   // ── 힘과 이름표
-  const AY = -1.95, ARROW = 2.4, push = paperArrow(GOLD, .3, G), back = paperArrow(SKY, .3, G), nPush = note('엔진은 앞으로', 'hand gold'), nBack = note('공기는 뒤로', 'hand sky'), nShaft = note('이 막대가 팬을 돌려');
-  const TOPY = 1.62, LOWY = -2.55, SHAFTZ = 2.8, STEPS = [['① 빨아들이고', .55, fan.position.z, .78], ['② 꾹 누르고', 1.9, 2.5, .35], ['③ 불태우고', 3.15, 3.23, .355], ['④ 내뿜어', 4.5, 4.42, .51]].map(([t, z, tz, tr]) => ({ n: note(t), z, tz, tr }));
+  const AY = -1.95, ARROW = 2.4, push = paperArrow(GOLD, .3, G), back = paperArrow(SKY, .3, G), nPush = note(tell('엔진은 앞으로', '추력'), 'hand gold'), nBack = note(tell('공기는 뒤로', '배기'), 'hand sky'), nShaft = note(tell('이 막대가 팬을 돌려', '저압 축이 팬을 구동'));
+  const TOPY = 1.62, LOWY = -2.55, SHAFTZ = 2.8, STEPS = [[tell('① 빨아들이고', '① 흡입'), .55, fan.position.z, .78], [tell('② 꾹 누르고', '② 압축'), 1.9, 2.5, .35], [tell('③ 불태우고', '③ 연소'), 3.15, 3.23, .355], [tell('④ 내뿜어', '④ 팽창·배기'), 4.5, 4.42, .51]].map(([t, z, tz, tr]) => ({ n: note(t), z, tz, tr }));
   // 이름표에서 그 자리까지 긋는 가는 선과 끝의 점. 팬과 단면 그림 위에 늘 보이게, 맨 나중에 그린다
   const lead = inkLines(5, INK, 1.1, null, G), ends = inkDots(5, 5, G); for (const m of [lead.m, ends.m]) m.depthTest = false; lead.m.transparent = true; lead.o.renderOrder = ends.o.renderOrder = 6;
   // 이름표 넷이 옆으로 나란히 들어가지 않으면 층을 나눠 단다. tiers: 몇 층으로, rise: 한 층의 높이(m)
@@ -1491,14 +1568,15 @@ SCENES.engine = (() => {
   const tons = f => { const t = f / G0 / 1000; return t < 3 ? Math.round(t * 2) / 2 : Math.round(t); }, ELEPHANT = 6;   // 큰 코끼리 한 마리가 6톤쯤
   // 세는 말. 단위가 붙은 숫자(12톤, 13바퀴)는 숫자로 적고, 몇 개 가운데 몇 개는 말로 적는다
   const COUNT = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두', '열세'], PART = ['', '하나는', '둘은', '셋은', '넷은', '다섯은', '여섯은', '일곱은', '여덟은', '아홉은', '열은'], coldPct = Math.round(engineAt().share * 100);
-  const power = gauge('engine-bar', n => `끝까지 밀 때의 ${n}%. 그 가운데 팬이 민 찬 바람이 ${coldPct}%`);
+  const power = gauge('engine-bar', n => tell(`끝까지 밀 때의 ${n}%. 그 가운데 팬이 민 찬 바람이 ${coldPct}%`, `최대 추력의 ${n}%. 그 가운데 팬의 몫이 ${coldPct}%`));
   bar.style.setProperty('--fan', `${(engineAt().share * 100).toFixed(1)}%`);
+  const fV = fact('engine-v');
   function show(lev) {
     shown = lev; const e = E = engineAt(lev / 100), t = tons(e.thrust), rps = Math.round(e.rpm1 / 60), m = lev <= 10 ? 0 : lev < 70 ? 1 : lev < 100 ? 2 : 3;
-    oT.textContent = `${t}톤`; oR.textContent = `1초에 ${rps}바퀴`; oA.textContent = `1초에 약 ${Math.round(e.mdot / 10 - 1e-6) * 10}kg`;   // 어림값이라 딱 가운데면 내려 적는다
-    power(e.thrust / ENGINE.thrust); input.setAttribute('aria-valuetext', `미는 힘 ${t}톤, 팬은 1초에 ${rps}바퀴`);
-    say(m || `0:${rps}`, [`살살 돌 때도 팬은 1초에 ${rps}바퀴나 돌아.`, `공기 알갱이 ${COUNT[BPR + 1]} 개 가운데 ${COUNT[BPR]} 개는 바깥 길로 가. 불 속으로는 한 개만 가.`,
-      `미는 힘 열 가운데 ${PART[Math.round(e.share * 10)]} 팬이 민 찬 바람이야. 뜨거운 불은 팬을 돌리는 일을 해.`, `끝까지 밀었어! 엔진 하나가 ${t}톤, 코끼리 ${COUNT[Math.round(t / ELEPHANT)]} 마리를 들 만큼 세게 밀어.`][m]);
+    oT.textContent = tell(`${t}톤`, `${(e.thrust / 1000).toFixed(0)}kN`); oR.textContent = tell(`1초에 ${rps}바퀴`, `${Math.round(e.rpm1 / 10) * 10}rpm`); oA.textContent = tell(`1초에 약 ${Math.round(e.mdot / 10 - 1e-6) * 10}kg`, `약 ${Math.round(e.mdot / 10 - 1e-6) * 10}kg/s`);   // 어림값이라 딱 가운데면 내려 적는다
+    power(e.thrust / ENGINE.thrust); input.setAttribute('aria-valuetext', tell(`미는 힘 ${t}톤, 팬은 1초에 ${rps}바퀴`, `추력 ${(e.thrust / 1000).toFixed(0)}킬로뉴턴, 팬은 1초에 ${rps}바퀴`));
+    fV(`약 ${Math.round(e.vFan / 10) * 10}m/s`); say(m || `0:${rps}`, [tell(`살살 돌 때도 팬은 1초에 ${rps}바퀴나 돌아.`, `저출력에서도 팬은 1초에 ${rps}바퀴 돕니다.`), tell(`공기 알갱이 ${COUNT[BPR + 1]} 개 가운데 ${COUNT[BPR]} 개는 바깥 길로 가. 불 속으로는 한 개만 가.`, `바이패스비 ${BPR}:1. 들어온 공기의 ${BPR + 1}분의 ${BPR}는 연소실을 거치지 않고 바깥 통로로 나갑니다.`),
+      tell(`미는 힘 열 가운데 ${PART[Math.round(e.share * 10)]} 팬이 민 찬 바람이야. 뜨거운 불은 팬을 돌리는 일을 해.`, `추력의 약 ${Math.round(e.share * 100)}%는 팬이 만듭니다. 연소 가스는 주로 터빈을 돌려 팬을 구동합니다.`), tell(`끝까지 밀었어! 엔진 하나가 ${t}톤, 코끼리 ${COUNT[Math.round(t / ELEPHANT)]} 마리를 들 만큼 세게 밀어.`, `최대 이륙 추력입니다. 엔진 하나가 ${(e.thrust / 1000).toFixed(0)}kN, 약 ${t}톤의 힘을 냅니다.`)][m]);
   }
   const read = () => { const lev = +input.value; if (lev !== shown) show(lev); return E; };   // 레버를 읽는다. 바뀌었을 때만 다시 셈하고 조작판의 글을 고친다
   read();
@@ -1539,10 +1617,10 @@ SCENES.engine = (() => {
 //  힘은 모두 07_aero 의 계산에서 나온다. 화살표의 길이는 네 힘이 같은 잣대다 (1톤에 TON m). 다만 12톤에 못 미치는 힘은 눈에 보이게 조금 길게 그린다 (arrowLen). 그래도 힘이 클수록 늘 더 길다. 그래서 미는 힘이 무게의 3분의 1뿐이라는 것, 들어 올리는 것은 날개라는 것이 그림에서 보인다
 // ---------------------------------------------------------------------
 SCENES.forces = (() => {
-  const T = takeoff(), W = AERO.mTO * G0, FLAP = AERO.flapTO, GROUND = PAPER_Y + A320.axisUp, TON = .1, VMAX = 320 / 3.6, toTon = f => f / G0 / 1000, tons = f => toTon(f) < .5 ? '조금' : `${toTon(f).toFixed(0)}톤`;
+  const T = takeoff(), W = AERO.mTO * G0, FLAP = AERO.flapTO, GROUND = PAPER_Y + A320.axisUp, TON = .1, VMAX = 320 / 3.6, toTon = f => f / G0 / 1000, tons = f => toTon(f) < .5 ? tell('조금', '0.5톤 미만') : `${toTon(f).toFixed(0)}톤`;
   const arrowLen = f => { const t = toTon(f); return t < .05 ? 0 : t < 12 ? .6 + t * TON / 2 : t * TON; };   // 12톤에서 제 잣대와 만난다. 0.05톤이 안 되면 그리지 않는다
   const WZ = -ST(A320.noseGear + A320.wheelbase);   // 뒷바퀴가 비행기 한가운데보다 앞에 있는 거리. 코를 들 때 뒷바퀴가 땅에 붙어 있게 하는 데 쓴다
-  const input = $('forces-v'), out = $('forces-v-out'), say = sayer('forces-say'), go = $('forces-go'), bar = gauge('forces-lift', n => `뜨는 힘 무게의 ${n}%`), barT = $('forces-lift-t'); let barWas = '';
+  const input = $('forces-v'), out = $('forces-v-out'), say = sayer('forces-say'), go = $('forces-go'), bar = gauge('forces-lift', n => tell(`뜨는 힘 무게의 ${n}%`, `양력은 무게의 ${n}%`)), barT = $('forces-lift-t'); let barWas = ''; const GO = tell('출발!', '이륙 활주 시작'); const fDeg = fact('forces-deg'), fCl = fact('forces-cl'), fLd = fact('forces-ld');
   $('forces-w').textContent = `무게 ${toTon(W).toFixed(0)}톤`;
   const A = { lift: paperArrow(CORAL, 1), weight: paperArrow('#3d4b7a', 1), thrust: paperArrow(GOLD, 1), drag: paperArrow(SKY, 1) }, N = { lift: note('', 'big'), weight: note('', 'big'), thrust: note('', 'big'), drag: note('', 'big') };
   for (const a of Object.values(A)) { a.fill.material.depthTest = false; a.edge.m.depthTest = false; }   // 화살표는 비행기에 가리지 않고 늘 위에 보인다
@@ -1558,23 +1636,23 @@ SCENES.forces = (() => {
     return { air, g, h, gear, deg, pitch: deg + g, L: airForce(1.225, v, cl), D: airForce(1.225, v, dragCoef(cl, FLAP, gear)), T: thrustMax(v, 0), turning: !air && v >= T.vr };
   }
   // quiet: 스스로 달리는 동안. 화면 낭독기에 빠르기를 매 장 읽어 주지 않는다 (한마디가 묻힌다)
-  const set = (kmh, quiet) => { input.value = kmh; out.textContent = `시속 ${Math.round(kmh)}km`; if (!quiet) input.setAttribute('aria-valuetext', `시속 ${Math.round(kmh)}킬로미터`); };
-  input.addEventListener('input', () => { auto = false; go.textContent = '출발!'; set(+input.value); });
+  const set = (kmh, quiet) => { input.value = kmh; out.textContent = tell(`시속 ${Math.round(kmh)}km`, `${Math.round(kmh)}km/h`); if (!quiet) input.setAttribute('aria-valuetext', `시속 ${Math.round(kmh)}킬로미터`); };
+  input.addEventListener('input', () => { auto = false; go.textContent = GO; set(+input.value); });
   go.addEventListener('click', () => {
-    if (CALM) { const up = +input.value / 3.6 < T.vlof; set(up ? Math.ceil(T.vlof * 3.6 / 2 + 6) * 2 : 0); go.textContent = up ? '처음으로' : '출발!'; return; }   // 움직임을 줄인 화면: 달리는 대신, 서 있는 모습과 막 떠오른 모습을 오간다
-    auto = !auto || v >= VMAX * .98; if (auto) { set(0); v = 0; } else set(v * 3.6); go.textContent = auto ? '멈춰!' : '출발!';
+    if (CALM) { const up = +input.value / 3.6 < T.vlof; set(up ? Math.ceil(T.vlof * 3.6 / 2 + 6) * 2 : 0); go.textContent = up ? tell('처음으로', '처음으로') : GO; return; }   // 움직임을 줄인 화면: 달리는 대신, 서 있는 모습과 막 떠오른 모습을 오간다
+    auto = !auto || v >= VMAX * .98; if (auto) { set(0); v = 0; } else set(v * 3.6); go.textContent = auto ? tell('멈춰!', '정지') : GO;
   });
   // 스스로 달릴 때 시간을 몇 배로 돌릴지. 지켜보기 좋게 세 배로 빨리 돌리되, 한마디가 바뀌는 대목에서는 읽을 틈이 나게 늦춘다 (한마디마다 2.5초 넘게, 모두 20초 안쪽)
   const pace = s => s.air ? (v < T.vlof + 4 ? .7 : 2) : s.turning ? 1 : v > T.vr * .8 ? 1.6 : 3;
   const b3f = V(), dir = V(), tip = V();
   return {
-    enter() { set(0); auto = false; go.textContent = '출발!'; },
+    enter() { set(0); auto = false; go.textContent = GO; },
     leave() { auto = false; },
     drive(want, dt) {
       // 스스로 달리는 동안에는 막대에서 읽지 않는다. 막대는 2km 단위로만 움직여서, 한 장에 그보다 조금씩 느는 빠르기를 되읽으면 제자리에 멈춘다
       if (!auto) v = +input.value / 3.6;
       // 출발! 을 누르면 실제 힘으로 빨라진다: (추력 − 항력 − 바퀴의 마찰) ÷ 무게. 빠르게 돌리는 정도는 pace 에서 정한다
-      if (auto) { const s = at(v); v = Math.min(VMAX, v + (s.T - s.D - AERO.mu * Math.max(0, W - s.L)) / AERO.mTO * dt * pace(s)); set(v * 3.6, v < VMAX); if (v >= VMAX) { auto = false; go.textContent = '다시!'; } }
+      if (auto) { const s = at(v); v = Math.min(VMAX, v + (s.T - s.D - AERO.mu * Math.max(0, W - s.L)) / AERO.mTO * dt * pace(s)); set(v * 3.6, v < VMAX); if (v >= VMAX) { auto = false; go.textContent = tell('다시!', '다시'); } }
       const s = at(v), th = s.pitch * D2R; if (!CALM) run = (run + v * .5 * dt) % (DASH + GAP);
       want.y = GROUND + s.h - (s.air ? 0 : WZ * Math.sin(th) + A320.axisUp * (1 - Math.cos(th))); want.pitch = th; want.gear = s.gear; want.flap = FLAP; want.bob = 0; want.fan = 2.6; want.elev = s.turning ? .7 : s.air ? .15 : 0;
     },
@@ -1584,14 +1662,14 @@ SCENES.forces = (() => {
       const few = NARROW() || SIDEWAYS(), s = at(v), g = s.g * D2R, th = pose.pitch, k = smooth(.3, 1, w), put = (id, x, y, z, dx, dy, dz, f, text, nx, ny) => {
         const len = arrowLen(f); decoP.localToWorld(b3f.set(x, y, z)); A[id].put(b3f, dir.set(dx, dy, dz), len, k); N[id].set(text); N[id].at(tip.copy(A[id].tip), len ? k : 0, nx, ny);
       };
-      put('lift', 0, A320.fusH / 2 + .3, ST(17.2), 0, Math.cos(g), Math.sin(g), s.L, `뜨는 힘 ${tons(s.L)}`, 0, -20);
-      put('weight', 0, -A320.fusH / 2 - .3, ST(17.2), 0, -1, 0, W, `무게 ${tons(W)}`, 0, 20);
-      put('thrust', -A320.engX, A320.engClear - A320.axisUp + 1.33, ST(A320.engFront) - .4, 0, Math.sin(th), -Math.cos(th), s.T, `미는 힘 ${tons(s.T)}`, few ? -26 : -50, few ? 24 : -18);
-      put('drag', 0, 1.2, ST(A320.len) + .4, 0, -Math.sin(g), Math.cos(g), s.D, `막는 힘 ${tons(s.D)}`, 50, -18);
-      bar(s.L / W); const t = `뜨는 힘 ${toTon(s.L).toFixed(0)}톤`; if (t !== barWas) barT.textContent = barWas = t;
+      put('lift', 0, A320.fusH / 2 + .3, ST(17.2), 0, Math.cos(g), Math.sin(g), s.L, tell(`뜨는 힘 ${tons(s.L)}`, `양력 ${tons(s.L)}`), 0, -20);
+      put('weight', 0, -A320.fusH / 2 - .3, ST(17.2), 0, -1, 0, W, tell(`무게 ${tons(W)}`, `중력 ${tons(W)}`), 0, 20);
+      put('thrust', -A320.engX, A320.engClear - A320.axisUp + 1.33, ST(A320.engFront) - .4, 0, Math.sin(th), -Math.cos(th), s.T, tell(`미는 힘 ${tons(s.T)}`, `추력 ${tons(s.T)}`), few ? -26 : -50, few ? 24 : -18);
+      put('drag', 0, 1.2, ST(A320.len) + .4, 0, -Math.sin(g), Math.cos(g), s.D, tell(`막는 힘 ${tons(s.D)}`, `항력 ${tons(s.D)}`), 50, -18);
+      bar(s.L / W); fDeg(`${s.deg.toFixed(1)}°`); fCl(liftCoef(s.deg, FLAP).toFixed(2)); fLd(v < 1 ? '–' : (s.L / s.D).toFixed(1)); const t = tell(`뜨는 힘 ${toTon(s.L).toFixed(0)}톤`, `양력 ${toTon(s.L).toFixed(0)}톤`); if (t !== barWas) barT.textContent = barWas = t;
       const m = v < .5 ? 0 : s.air ? (v > T.vlof + 4 ? 5 : 4) : s.turning ? 3 : v > T.vr * .8 ? 2 : 1;
-      say(m, ['서 있을 땐 뜨는 힘이 하나도 없어. 날개를 스치는 공기가 없으니까.', '엔진이 힘껏 밀어. 빨라질수록 뜨는 힘이 쑥쑥 커져. 두 배 빨라지면 네 배나!', '이렇게 빨라도 뜨는 힘은 무게의 절반도 안 돼. 달리기만 해서는 못 떠.', '코를 든다! 날개를 세우니까 공기를 더 세게 아래로 밀어. 뜨는 힘이 훌쩍 커져.',
-        `떴다! 뜨는 힘이 무게와 같아졌어. 시속 ${Math.round(T.vlof * .36) * 10}km쯤, 고속 열차만큼 빨라야 해.`, '엔진이 민 힘은 무게의 3분의 1쯤이야. 이 무거운 비행기를 들어 올린 건 날개야!'][m]);
+      say(m, [tell('서 있을 땐 뜨는 힘이 하나도 없어. 날개를 스치는 공기가 없으니까.', '정지 상태에서는 날개를 지나는 공기가 없어 양력이 0입니다.'), tell('엔진이 힘껏 밀어. 빨라질수록 뜨는 힘이 쑥쑥 커져. 두 배 빨라지면 네 배나!', '양력은 속도의 제곱에 비례합니다. 속도가 2배가 되면 양력은 4배가 됩니다.'), tell('이렇게 빨라도 뜨는 힘은 무게의 절반도 안 돼. 달리기만 해서는 못 떠.', '이 속도에서도 양력은 무게의 절반이 안 됩니다. 받음각이 작기 때문입니다.'), tell('코를 든다! 날개를 세우니까 공기를 더 세게 아래로 밀어. 뜨는 힘이 훌쩍 커져.', '기수를 들어(로테이션) 받음각을 키웁니다. 같은 속도에서도 양력이 크게 늘어납니다.'),
+        tell(`떴다! 뜨는 힘이 무게와 같아졌어. 시속 ${Math.round(T.vlof * .36) * 10}km쯤, 고속 열차만큼 빨라야 해.`, `양력이 무게와 같아져 이륙했습니다. 약 ${Math.round(T.vlof * 3.6)}km/h, ${Math.round(T.vlof / KT)}노트입니다.`), tell('엔진이 민 힘은 무게의 3분의 1쯤이야. 이 무거운 비행기를 들어 올린 건 날개야!', '추력은 무게의 3분의 1 정도입니다. 기체를 들어 올리는 것은 엔진이 아니라 날개입니다.')][m]);
     },
     at, T, get state() { const s = at(v); return { v, air: s.air, lift: s.L, weight: W, thrust: s.T, drag: s.D, pitch: s.pitch, h: s.h }; },
   };
@@ -1687,21 +1765,21 @@ SCENES.inside = (() => {
   // ── 볼 곳. shot·phone·side 는 CH 의 것과 같은 꼴이다
   const AIR = isa(cruise().h).p / isa(0).p, thin = Math.floor(1 / AIR);   // 날아갈 때 바깥 공기의 압력은 땅의 thin 분의 1 이 안 된다
   const SPOTS = [
-    { shot: { az: -60, el: 9, d: 12, x: -.6, up: .25, z: ST(3.7) }, phone: { d: 9.5, z: ST(3.1), box: [.3, .3] }, say: '조종사 두 분이 나란히 앉는 곳이야. 화면을 보면 높이와 빠르기, 가는 길을 다 알 수 있어.' },
-    { shot: { az: -114, el: 6, d: 17, x: -.4, up: .35, z: ST(13.2) }, phone: { d: 12.5, z: ST(12.4), box: [.3, .3] }, say: `한 줄에 여섯 명씩 서른 줄, ${ROWS * 6}명이 타! 높은 하늘은 공기가 땅의 ${thin}분의 1도 안 돼서, 안에 꼭꼭 채워 둬.` },
-    { shot: { az: -108, el: 6, d: 14, x: -1, up: -.6, z: ST(9) }, phone: { d: 9.6, box: [.28, .28] }, say: '우리 발밑은 짐칸이야. 여행 가방도 여기 차곡차곡 누워서 같이 날아왔어.' },
-    { shot: { az: -128, el: 38, d: 27, x: -7, up: -.8, z: ST(15.8) }, phone: { d: 19, box: [.3, .3] }, say: '날개 속은 커다란 기름통! 배 속의 통까지 다 채우면 욕조 100개가 넘는 기름이 들어가.' },
-    { shot: { az: -104, el: 11, d: 12, x: -.4, up: 1.05, z: ST(36) }, phone: { d: 8, box: [.28, .28] }, say: '꼬리 끝에 작은 엔진이 하나 더 있어! 땅에 서 있을 때 전기와 시원한 바람을 만들어 줘.' },
+    { shot: { az: -60, el: 9, d: 12, x: -.6, up: .25, z: ST(3.7) }, phone: { d: 9.5, z: ST(3.1), box: [.3, .3] }, say: tell('조종사 두 분이 나란히 앉는 곳이야. 화면을 보면 높이와 빠르기, 가는 길을 다 알 수 있어.', '기장과 부기장이 앉는 조종실입니다. 화면에 자세, 고도, 속도, 항로가 나오고 바깥쪽 손으로 사이드스틱을 잡습니다.') },
+    { shot: { az: -114, el: 6, d: 17, x: -.4, up: .35, z: ST(13.2) }, phone: { d: 12.5, z: ST(12.4), box: [.3, .3] }, say: tell(`한 줄에 여섯 명씩 서른 줄, ${ROWS * 6}명이 타! 높은 하늘은 공기가 땅의 ${thin}분의 1도 안 돼서, 안에 꼭꼭 채워 둬.`, `6석 ${ROWS}열, ${ROWS * 6}석 배치입니다. 순항 고도의 기압은 지상의 ${Math.round(AIR * 100)}% 정도라 객실을 여압합니다.`) },
+    { shot: { az: -108, el: 6, d: 14, x: -1, up: -.6, z: ST(9) }, phone: { d: 9.6, box: [.28, .28] }, say: tell('우리 발밑은 짐칸이야. 여행 가방도 여기 차곡차곡 누워서 같이 날아왔어.', '객실 바닥 아래는 화물칸입니다. 위탁 수하물과 화물을 무게 균형에 맞춰 앞뒤로 나눠 싣습니다.') },
+    { shot: { az: -128, el: 38, d: 27, x: -7, up: -.8, z: ST(15.8) }, phone: { d: 19, box: [.3, .3] }, say: tell('날개 속은 커다란 기름통! 배 속의 통까지 다 채우면 욕조 100개가 넘는 기름이 들어가.', '날개 구조 자체가 연료 탱크입니다. 중앙 탱크까지 2만 리터가 넘게 들어가고, 연료 무게는 비행 중 날개가 위로 휘는 힘을 덜어 줍니다.') },
+    { shot: { az: -104, el: 11, d: 12, x: -.4, up: 1.05, z: ST(36) }, phone: { d: 8, box: [.28, .28] }, say: tell('꼬리 끝에 작은 엔진이 하나 더 있어! 땅에 서 있을 때 전기와 시원한 바람을 만들어 줘.', '보조 동력 장치(APU)입니다. 주 엔진이 꺼져 있을 때 전기와 압축 공기를 공급하고, 엔진 시동에도 쓰입니다.') },
   ];
   // 이름표: 가리키는 자리와 핀이 뻗는 쪽(m). s = 언제 나오는지 (−1 은 통째로 볼 때, 나머지는 그곳에 다가갔을 때). go 가 있으면 화면에서 눌러도 그곳으로 간다
   const tag = (s, text, at, d, go, phone = true) => ({ s, n: note(text), at: V(...at), d: V(...d), go, phone, w: 0, p: V(), q: V() }), wingP = inWing(8, .4, .7);
   const TAGS = [
-    tag(-1, '조종실', on(3.95, .9, 0), [0, 3.4, -2.4], 0), tag(-1, '객실', on(15.6, 1.2, 0), [0, 3.6, 0], 1), tag(-1, '짐칸', on(9, -1.2, 0), [-2, -3.4, 0], 2), tag(-1, '기름통', wingP, [-1.2, -3.4, 1], 3), tag(-1, '꼬리 엔진', on(36.3, 1.05, 0), [-1, -2.8, 2], 4),
-    tag(0, '조종사 자리', [-.7, .35, ST(3.42)], [0, .2, 1.5]), tag(0, '화면', [-.75, .06, ST(2.2)], [-.2, -1.15, -.5]), tag(0, '조종간', [-1.05, .02, ST(2.84)], [-.2, -1.3, .5]),
-    tag(1, '머리 위 선반', [1.04, 1.12, ST(12.2)], [0, 1.7, 0]), tag(1, '의자', [-1.42, -.03, ST(12.55)], [-1, -1.9, -1]), tag(1, '창', [1.86, .72, ST(A320.exits[1].st + A320.winPitch * 2)], [0, 2, 0], undefined, false),
-    tag(2, '여행 가방', [-1.2, -.95, ST(9.8)], [0, -1.5, 1]), tag(2, '객실', on(9.7, 1.1, 0), [0, 1.4, 0]),
-    tag(3, '기름', inWing(6.2, .42, .62), [0, 2.6, 0]), tag(3, '갈비뼈', inWing(X0 + (X1 - X0) * 8 / 11, .5, .9), [0, 2.2, 1]),
-    tag(4, '작은 엔진', [-.34, 1.12, ST(36.2)], [0, 1.1, -.4]), tag(4, '뜨거운 바람이 나가는 곳', [0, 1.225, ST(LEN)], [0, -1, .2]),
+    tag(-1, '조종실', on(3.95, .9, 0), [0, 3.4, -2.4], 0), tag(-1, '객실', on(15.6, 1.2, 0), [0, 3.6, 0], 1), tag(-1, tell('짐칸', '화물칸'), on(9, -1.2, 0), [-2, -3.4, 0], 2), tag(-1, tell('기름통', '연료 탱크'), wingP, [-1.2, -3.4, 1], 3), tag(-1, tell('꼬리 엔진', 'APU'), on(36.3, 1.05, 0), [-1, -2.8, 2], 4),
+    tag(0, tell('조종사 자리', '조종석'), [-.7, .35, ST(3.42)], [0, .2, 1.5]), tag(0, tell('화면', '계기 화면'), [-.75, .06, ST(2.2)], [-.2, -1.15, -.5]), tag(0, tell('조종간', '사이드스틱'), [-1.05, .02, ST(2.84)], [-.2, -1.3, .5]),
+    tag(1, '머리 위 선반', [1.04, 1.12, ST(12.2)], [0, 1.7, 0]), tag(1, tell('의자', '좌석'), [-1.42, -.03, ST(12.55)], [-1, -1.9, -1]), tag(1, '창', [1.86, .72, ST(A320.exits[1].st + A320.winPitch * 2)], [0, 2, 0], undefined, false),
+    tag(2, tell('여행 가방', '수하물'), [-1.2, -.95, ST(9.8)], [0, -1.5, 1]), tag(2, '객실', on(9.7, 1.1, 0), [0, 1.4, 0]),
+    tag(3, tell('기름', '연료'), inWing(6.2, .42, .62), [0, 2.6, 0]), tag(3, tell('갈비뼈', '리브'), inWing(X0 + (X1 - X0) * 8 / 11, .5, .9), [0, 2.2, 1]),
+    tag(4, tell('작은 엔진', 'APU'), [-.34, 1.12, ST(36.2)], [0, 1.1, -.4]), tag(4, tell('뜨거운 바람이 나가는 곳', 'APU 배기구'), [0, 1.225, ST(LEN)], [0, -1, .2]),
   ];
   const pins = inkLines(TAGS.length, INK, 1.2), dots = inkDots(TAGS.length, 6), say = sayer('inside-say'), btns = [-1, 0, 1, 2, 3, 4].map(i => $(`inside-${i + 1}`)); pins.m.depthTest = dots.m.depthTest = false; TAGS.forEach((_, i) => dots.col.set([.133, .188, .353], i * 3));
   const veil = $('veil'); let cur = -1, cw = 0; const v1 = V(), mark = i => { cur = i; btns.forEach((b, k) => b.setAttribute('aria-pressed', k === i + 1)); }, pick = i => { mark(i); lookFrom(shotOf(CH[chNow])); }; btns.forEach((b, k) => b.addEventListener('click', () => pick(k - 1)));
@@ -1712,7 +1790,7 @@ SCENES.inside = (() => {
     drive(want) { want.bob = cur < 0 ? 1 : .25; want.fan = .6; },
     draw(w, dt) {
       const k = smooth(.55, 1, w), e = CALM ? 1 : 1 - Math.exp(-dt * 7), nar = NARROW(), ease = (a, b) => Math.abs(b - a) < .004 ? b : a + (b - a) * e; I.visible = w > 0; open.value = w > 0 ? (LEN + 1) * smooth(.12, .97, w) : 0; rims.show(k);
-      say(cur, cur < 0 ? '왼쪽 옆을 활짝 열었어! 어디부터 들여다볼까?' : SPOTS[cur].say);
+      say(cur, cur < 0 ? tell('왼쪽 옆을 활짝 열었어! 어디부터 들여다볼까?', '왼쪽 외판을 걷어 낸 단면입니다. 보고 싶은 곳을 고르세요.') : SPOTS[cur].say);
       veil.classList.toggle('on', w > .5 && cur >= 0); veil.style.height = nar ? `${Math.round(seat.T + 44)}px` : ''; cw = ease(cw, cur < 0 && !nar && !SIDEWAYS() ? 1 : 0); cutG.quaternion.copy(camera.quaternion); cutG.position.set(9.6, -10.6, -shot.d * wide()).applyMatrix4(camera.matrixWorld); cutG.scale.setScalar(1.55); thickL.show(k * cw); thinL.show(k * cw);
       let n = 0; for (const t of TAGS) { t.w = ease(t.w, t.s === cur && (t.phone || !nar) ? 1 : 0); const a = k * t.w; decoP.localToWorld(t.p.copy(t.at)); t.q.copy(t.p).addScaledVector(t.d, nar && t.s < 0 ? .8 : 1); t.n.at(t.q, a); if (a > .02) { pins.seg(n, t.p.x, t.p.y, t.p.z, t.q.x, t.q.y, t.q.z); t.p.toArray(dots.pos, n++ * 3); } } pins.done(n); pins.show(k); dots.done(n); dots.show(k);
       if (!w) { cw = 0; for (const t of TAGS) t.w = 0; }
@@ -1739,10 +1817,11 @@ SCENES.phases = (() => {
     { flap: AERO.flapLD, gear: 1, deg: 0, path: 0, y: GROUND, v: 0, m: AERO.mLD, power: AERO.engines * engineAt(0).thrust / FULL },
   ];
   const KEPT = liftCoef(0, AERO.flapLD, .2, 1) / LD.cl;   // 땅에 앉아 스포일러를 다 세웠을 때 남는 뜨는 힘 ÷ 날 때의 뜨는 힘 (코도 내려와서, 스포일러만 세운 것보다 더 준다)
-  const SAY = [`앞에서 슬랫이 쑥, 뒤에서 플랩이 쭉! 넓고 둥근 날개라 시속 ${kmh(TO.vlof)}km쯤으로도 떠올라.`, `다 접고 매끈하게! 시속 ${kmh(CR.V)}km쯤으로 날아. 엔진은 뜰 때 힘의 ${Math.round(1 / PH[1].power)}분의 1만 써.`,
-    `플랩을 끝까지 펴야 시속 ${kmh(LD.vapp)}km쯤으로 느리게 날 수 있어. 바퀴도 내려!`, '쿵! 스포일러가 벌떡 서서 뜨는 힘을 뚝 끊어. 바퀴가 땅을 꾹 눌러야 잘 멈춰.'];
-  const OUT = [`시속 약 ${kmh(TO.vlof)}km`, `시속 ${kmh(CR.V)}km · 높이 ${Math.round(CR.h / 1000)}km`, `시속 약 ${kmh(LD.vapp)}km`, '멈추는 중'], LIFT = PH.map(p => `뜨는 힘 ${Math.round(p.m / 1000)}톤`);
-  const btns = [0, 1, 2, 3].map(i => $(`phases-${i}`)), out = $('phases-v'), pow = gauge('phases-power', n => `뜰 때의 ${n}%`), lif = gauge('phases-lift', n => `날 때의 ${n}%`), say = sayer('phases-say');
+  const kt = v => Math.round(v / KT), CLS = [liftCoef(TO.deg, AERO.flapTO), CR.cl, LD.cl, liftCoef(0, AERO.flapLD, 0, 1)], fCl = fact('phases-cl'), fLd = fact('phases-ld');
+  const SAY = [tell(`앞에서 슬랫이 쑥, 뒤에서 플랩이 쭉! 넓고 둥근 날개라 시속 ${kmh(TO.vlof)}km쯤으로도 떠올라.`, `슬랫과 플랩을 일부만 펴 양력을 늘리되 항력은 억제합니다. 약 ${kmh(TO.vlof)}km/h(${kt(TO.vlof)}노트)에서 떠오릅니다.`), tell(`다 접고 매끈하게! 시속 ${kmh(CR.V)}km쯤으로 날아. 엔진은 뜰 때 힘의 ${Math.round(1 / PH[1].power)}분의 1만 써.`, `고양력장치를 모두 접어 항력을 줄입니다. 마하 0.78에서 필요한 추력은 이륙 때의 약 ${Math.round(1 / PH[1].power)}분의 1입니다.`),
+    tell(`플랩을 끝까지 펴야 시속 ${kmh(LD.vapp)}km쯤으로 느리게 날 수 있어. 바퀴도 내려!`, `플랩을 모두 펴 실속 속도를 낮춥니다. 접근 속도는 약 ${kmh(LD.vapp)}km/h(${kt(LD.vapp)}노트)입니다.`), tell('쿵! 스포일러가 벌떡 서서 뜨는 힘을 뚝 끊어. 바퀴가 땅을 꾹 눌러야 잘 멈춰.', '접지하면 스포일러가 서서 양력을 크게 줄입니다. 무게가 바퀴에 실려야 브레이크가 제대로 듣습니다.')];
+  const OUT = [tell(`시속 약 ${kmh(TO.vlof)}km`, `약 ${kmh(TO.vlof)}km/h`), tell(`시속 ${kmh(CR.V)}km · 높이 ${Math.round(CR.h / 1000)}km`, `${kmh(CR.V)}km/h · 고도 ${Math.round(CR.h / 1000)}km`), tell(`시속 약 ${kmh(LD.vapp)}km`, `약 ${kmh(LD.vapp)}km/h`), tell('멈추는 중', '감속 중')], LIFT = PH.map(p => tell(`뜨는 힘 ${Math.round(p.m / 1000)}톤`, `양력 ${Math.round(p.m / 1000)}톤`));
+  const btns = [0, 1, 2, 3].map(i => $(`phases-${i}`)), out = $('phases-v'), pow = gauge('phases-power', n => tell(`뜰 때의 ${n}%`, `이륙 추력의 ${n}%`)), lif = gauge('phases-lift', n => tell(`날 때의 ${n}%`, `비행 중 양력의 ${n}%`)), say = sayer('phases-say');
   let cur = 1; const pick = i => { cur = i; btns.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); };   // cur: 지금 보는 때
   btns.forEach((b, i) => b.addEventListener('click', () => pick(i)));
 
@@ -1765,7 +1844,7 @@ SCENES.phases = (() => {
     tag('슬랫', mid(slats[7].g), [-.3, 2.2, 0], 0, -13, [1, 0, 1, 0], [1, 0, 0, 0], spread),
     tag('플랩', mid(flaps[3].g), [0, -1.8, .6], 0, 13, [1, 0, 1, 0], [1, 0, 1, 0], spread),
     tag('스포일러', mid(spoil[8].g), [0, 2.4, 0], 0, -13, [0, 0, 0, 1], [0, 0, 0, 1], stood),
-    tag('바퀴', [wheels[0], V()], [.4, -1.4, 1.2], 0, 13, [1, 0, 1, 1], [0, 0, 1, 1], () => smooth(.6, 1, pose.gear)),
+    tag(tell('바퀴', '착륙장치'), [wheels[0], V()], [.4, -1.4, 1.2], 0, 13, [1, 0, 1, 1], [0, 0, 1, 1], () => smooth(.6, 1, pose.gear)),
   ];
   const pins = inkLines(TAGS.length, INK, 1.2), dots = inkDots(TAGS.length, 6); pins.m.depthTest = dots.m.depthTest = false; for (let i = 0; i < TAGS.length; i++) dots.col.set([.133, .188, .353], i * 3);
   // 부품은 실제처럼 천천히 움직인다: 플랩과 슬랫은 끝에서 끝까지 2초, 바퀴는 1.5초, 스포일러는 0.5초. 그 값을 자세(want)에 적는다
@@ -1791,17 +1870,17 @@ SCENES.phases = (() => {
       //   땅에서는 스포일러가 버린 만큼 뚝 줄고, 느려질수록 (빠르기의 제곱으로) 더 줄어서 멈추면 없다. 가만히 보여 줄 때는 스포일러가 막 선 순간에 머문다
       tons = ease(tons, p.m / 1000 * Math.cos(p.path * D2R)); path = ease(path, p.path); fast = ease(fast, i === 3 && !CALM ? Math.min(1, roll / LD.vapp) ** 2 : 1);
       const kept = lerp(1, KEPT, pose.sp) * fast, g = path * D2R, len = tons * kept * TON;
-      decoP.localToWorld(v1.copy(LIFT_AT)); lift.put(v1, v2.set(0, Math.cos(g), Math.sin(g)), len, k); nLift.set(pose.sp > .3 ? '뜨는 힘이 뚝!' : LIFT[Math.min(i, 2)]);
+      decoP.localToWorld(v1.copy(LIFT_AT)); lift.put(v1, v2.set(0, Math.cos(g), Math.sin(g)), len, k); nLift.set(pose.sp > .3 ? tell('뜨는 힘이 뚝!', '양력 급감') : LIFT[Math.min(i, 2)]);
       nLift.at(v1.addScaledVector(v2, Math.max(len, tons * KEPT * TON)), k, -22, -20);   // 화살표가 다 줄어들어도 이름표는 제자리에 둔다
       tint(hot, hotM, k * spread()); tint(hotSp, hotSpM, k * stood());
-      TAGS[3].n.set(pose.sp > .5 ? '바퀴가 땅을 꾹' : '바퀴'); n = 0;
+      TAGS[3].n.set(pose.sp > .5 ? tell('바퀴가 땅을 꾹', '바퀴에 하중') : tell('바퀴', '착륙장치')); n = 0;
       for (const t of TAGS) {
         t.w = ease(t.w, (narrow ? t.phone : t.wide)[i] * t.moved()); t.o.localToWorld(v1.copy(t.c)); v2.copy(v1).addScaledVector(t.d, t.w); t.n.at(v2, k * t.w, t.ox, t.oy);
         if (k * t.w > .02) { pins.seg(n, v1.x, v1.y, v1.z, v2.x, v2.y, v2.z); v1.toArray(dots.pos, n++ * 3); }
       }
       pins.done(n); pins.show(k); dots.done(n); dots.show(k);
       // 땅에 닿아 스포일러가 서기 전까지는 내려오는 중의 말을 한다
-      const air = i === 3 && pose.sp < .05, now = air ? 2 : i; say(now, SAY[now]); const t = air || i < 3 || CALM || roll > 0 ? OUT[now] : '멈췄어!'; if (t !== shown) out.textContent = shown = t;
+      const air = i === 3 && pose.sp < .05, now = air ? 2 : i; say(now, SAY[now]); fCl(CLS[now].toFixed(2)); fLd(now === 3 ? '–' : (CLS[now] / dragCoef(CLS[now], PH[now].flap, PH[now].gear)).toFixed(1)); const t = air || i < 3 || CALM || roll > 0 ? OUT[now] : tell('멈췄어!', '정지'); if (t !== shown) out.textContent = shown = t;
       power = ease(power, p.power); pow(power); lif(kept);
       if (!w) { rw = 0; fast = 1; path = 0; tons = PH[1].m / 1000; power = PH[1].power; for (const t of TAGS) t.w = 0; pow(power); lif(1); }   // 다 사라졌으면 처음(날아갈 때)으로 돌려 둔다. 다시 왔을 때 지난번 값에서 옮겨 오지 않게
     },
@@ -1822,8 +1901,8 @@ SCENES.turn = (() => {
      TIGHT = 70;   // TIGHT: 갈 길은 실제보다 이만큼 급하게 휘어 그린다 (진짜 원은 몇 km 라서 그대로 그리면 곧은 선으로 보인다)
   const OZ = ST(17.2), TOP = A320.fusH / 2 + .25, LIFT = 10, NOSE = fusAt(0)[1], NP = 36, AXIS = '#8f96ad';   // 세 축이 만나는 곳(무게 중심 어림. 네 가지 힘 장면에서 양력이 서는 자리), 화살표가 서는 등, 반듯할 때 화살표의 길이(m. 보기 좋게 정한 것), 코끝의 높이, 갈 길을 잇는 선분의 수
   const pad = $('turn-pad'), knob = $('turn-knob'), ped = $('turn-rud'), outB = $('turn-bank'), outR = $('turn-rad'), boxR = $('turn-rad-box'), say = sayer('turn-say');
-  const SAY = { start: '조종간을 옆으로 밀어 봐. 비행기는 자동차처럼 바퀴를 꺾어서 돌지 않아.', roll: '갸우뚱! 한쪽 에일러론은 올라가고 반대쪽은 내려가.', max: `여객기는 ${LIM}도쯤까지만 기울여. 시속 ${Math.round(SPEED * .36) * 10}km면 원 가운데까지 ${far(LIM)}km나 되는 큰 원을 그려.`,
-    held: '손을 놓아도 기운 채로 있어. 기울어진 날개가 비행기를 옆으로 끌어서 크게 돌아.', level: '다시 반듯해졌어. 옆으로 끄는 힘이 사라져서 이제 똑바로 가.', pull: '끄덕! 승강키가 올라가면 꼬리가 눌려서 코가 들려.', push: '밀면 승강키가 내려가서 꼬리가 들리고 코가 숙여져.', pedal: '도리도리! 방향키는 코만 살짝 돌려. 운전대가 아니야.' };
+  const SAY = { start: tell('조종간을 옆으로 밀어 봐. 비행기는 자동차처럼 바퀴를 꺾어서 돌지 않아.', '사이드스틱을 옆으로 움직여 보세요. 비행기는 기체를 기울여 선회합니다.'), roll: tell('갸우뚱! 한쪽 에일러론은 올라가고 반대쪽은 내려가.', '좌우 에일러론이 반대로 움직여 양력에 차이가 생기고 기체가 기웁니다(롤).'), max: tell(`여객기는 ${LIM}도쯤까지만 기울여. 시속 ${Math.round(SPEED * .36) * 10}km면 원 가운데까지 ${far(LIM)}km나 되는 큰 원을 그려.`, `여객기의 선회 기울기는 보통 ${LIM}° 안팎입니다. 250노트에서 선회 반지름은 약 ${far(LIM)}km, 승객이 느끼는 무게는 평소의 ${(1 / Math.cos(LIM * D2R)).toFixed(1)}배입니다.`),
+    held: tell('손을 놓아도 기운 채로 있어. 기울어진 날개가 비행기를 옆으로 끌어서 크게 돌아.', '스틱을 놓아도 기울기가 유지됩니다. 기울어진 양력의 수평 성분이 비행기를 선회시킵니다.'), level: tell('다시 반듯해졌어. 옆으로 끄는 힘이 사라져서 이제 똑바로 가.', '수평으로 돌아왔습니다. 양력의 수평 성분이 사라져 직진합니다.'), pull: tell('끄덕! 승강키가 올라가면 꼬리가 눌려서 코가 들려.', '승강타가 올라가면 꼬리가 아래로 눌려 기수가 들립니다(피치).'), push: tell('밀면 승강키가 내려가서 꼬리가 들리고 코가 숙여져.', '스틱을 밀면 승강타가 내려가 꼬리가 들리고 기수가 내려갑니다.'), pedal: tell('도리도리! 방향키는 코만 살짝 돌려. 운전대가 아니야.', '방향타는 기수를 좌우로 돌립니다(요). 선회를 이끄는 것은 방향타가 아니라 기울기입니다.') };
 
   // 조종간: 끌거나 화살표 키를 누르고 있는 동안만 기운다. 놓으면 가운데로 돌아온다. x 오른쪽 = 오른쪽으로 기울이기, y 아래 = 당기기 (진짜 조종간과 같다)
   let pid = null, px = 0, py = 0, kx = 0, ky = 0, sx = 0, sy = 0, pedKey = false;
@@ -1870,12 +1949,12 @@ SCENES.turn = (() => {
   // 오른쪽 날개 끝이 오르내리고(갸우뚱), 꼬리가 오르내리고(끄덕끄덕), 코가 좌우로 간다(도리도리). + 쪽: 오른쪽 날개가 내려감, 꼬리가 내려감(코가 들림), 코가 오른쪽으로
   const WT = wingAt(A320.wing.tip), cRoll = curl(V(0, 0, WT[2] + WT[3] / 2), X, DN, RW), cPitch = curl(V(0, 0, OZ), Z, DN, RT), cYaw = curl(V(0, NOSE, OZ), FWD, X, RN);
   const tag = (long, short) => { const n = note(long); let hot = false; return { at(p, on, k, dx, dy) { n.set(NARROW() || SIDEWAYS() ? short : long); if (on !== hot) { hot = on; n.el.classList.toggle('turn-hot', on); } n.at(p, k, dx, dy); } }; };
-  const nRoll = tag('갸우뚱 · 에일러론', '갸우뚱'), nPitch = tag('끄덕끄덕 · 승강키', '끄덕끄덕'), nYaw = tag('도리도리 · 꼬리의 방향키', '도리도리');
+  const nRoll = tag(tell('갸우뚱 · 에일러론', '롤 · 에일러론'), tell('갸우뚱', '롤')), nPitch = tag(tell('끄덕끄덕 · 승강키', '피치 · 승강타'), tell('끄덕끄덕', '피치')), nYaw = tag(tell('도리도리 · 꼬리의 방향키', '요 · 방향타'), tell('도리도리', '요'));
   // 뜨는 힘: 등에 서서 날개에 수직으로. 기울면 위로 향한 몫이 여전히 무게와 같도록 1 ÷ cos 기울기 배로 길어진다 (그래야 가라앉지 않고 돈다. 25° 면 1.1배). 그 옆으로 향한 몫을 하늘색 화살표로 따로 그리고, 두 화살표의 머리를 점선으로 잇는다
-  const lift = paperArrow(CORAL, .8, decoP), tug = paperArrow(SKY, .6), fall = inkLines(1, AXIS, 1.4, [.5, .4]), nLift = note('뜨는 힘', 'big'), nSide = note('옆으로 끄는 힘', 'hand sky');
+  const lift = paperArrow(CORAL, .8, decoP), tug = paperArrow(SKY, .6), fall = inkLines(1, AXIS, 1.4, [.5, .4]), nLift = note(tell('뜨는 힘', '양력'), 'big'), nSide = note(tell('옆으로 끄는 힘', '수평 성분'), 'hand sky');
   for (const a of [lift, tug]) { a.fill.material.depthTest = false; a.edge.m.depthTest = false; }
   // 앞으로 갈 길: 코앞에서 시작해 수평인 면 위에 그린다. 비행기가 아니라 세상에 놓여서, 방향키로 코를 돌려도 따라 돌지 않는다
-  const path = inkLines(NP, INK, 2.2, [1.5, 1.1]), tip = inkLines(2, INK, 2.2), nPath = note('앞으로 갈 길', 'hand turn-ink');
+  const path = inkLines(NP, INK, 2.2, [1.5, 1.1]), tip = inkLines(2, INK, 2.2), nPath = note(tell('앞으로 갈 길', '비행 경로'), 'hand turn-ink');
   const v1 = V(), v2 = V(), root = V(), top = V(), LINES = [axes, mast, cRoll.L, cPitch.L, cYaw.L, fall, path, tip], TAGS = [nRoll, nPitch, nYaw], NOTES = [nLift, nSide, nPath];
   const hide = () => { for (const L of LINES) L.show(0); lift.put(v1, v1, 0, 0); tug.put(v1, v1, 0, 0); for (const n of TAGS) n.at(v1, false, 0); for (const n of NOTES) n.at(v1, 0); };
   // 조종간과 발판을 놓고 수평으로. 들어설 때와 나갈 때 쓴다
@@ -1932,7 +2011,7 @@ SCENES.wing = (() => {
   const XS = 9.6, S = wingAt(XS), C = S[3], T = S[4] * .9945, X0 = -XS + .02;   // 자르는 자리(몸통 중심에서 m), 그 단면 [x, y, 앞전 z, 시위, 두께비], 덧그림을 놓는 면
   const NL = HQ ? 7 : 5, DH = HQ ? .1 : .14, FINE = HQ ? .03 : .04; let UP = .85, DOWN = 2.3;   // 흐름선은 위아래로 NL 줄씩, 간격 DH, 한 토막의 길이 FINE. 앞전 앞 UP 에서 뒤 DOWN 까지 그린다 (시위의 배수. 좁은 화면에서는 줄인다)
   const fb = flowBody(foilLoop(T, HQ ? 40 : 30)), at = (x, y, o) => o.set(X0, S[1] + y * C, S[2] + x * C);   // 단면 좌표(시위의 배수) → 몸통 좌표(m)
-  const input = $('wing-aoa'), out = $('wing-aoa-out'), barEl = $('wing-lift'), bar = gauge('wing-lift', n => `가장 클 때의 ${n}%`), say = sayer('wing-say');
+  const input = $('wing-aoa'), out = $('wing-aoa-out'), barEl = $('wing-lift'), bar = gauge('wing-lift', n => tell(`가장 클 때의 ${n}%`, `최대 양력의 ${n}%`)), say = sayer('wing-say'), fCl = fact('wing-cl'), fFlow = fact('wing-flow');
   // 날개를 자르는 면. 비행기의 재질에만 걸어서, 그 위에 얹는 덧그림은 잘리지 않게 한다. 쓰지 않을 때는 아주 멀리 둔다 (면을 넣었다 뺐다 하면 그때마다 셰이더를 다시 만들어서 화면이 멈칫한다)
   const cut = new THREE.Plane(V(1, 0, 0), 1e4); renderer.localClippingEnabled = true;
   { const seen = new Set(); body.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) if (!seen.has(m)) { seen.add(m); m.clippingPlanes ||= [cut]; } }); }
@@ -1944,12 +2023,12 @@ SCENES.wing = (() => {
   const rim = inkLines(loop.length, INK, 2.2, null, decoP); inkPath(rim, 0, loop.map(([x, y]) => at(x, y, V())), true); rim.done();
   const lines = inkLines(NL * 2 * Math.ceil((UP + DOWN + 1.2) / FINE) + 40, '#5d688c', 1.3, null, decoP), bound = inkLines(800, CORAL, 1.6, [.12, .1], decoP), curls = inkLines(16 * 9, CORAL, 1.3, null, decoP), dots = inkDots(NL * 2 * 8, HQ ? 6 : 5, decoP);
   // bound 는 흐름선 둘을 촘촘히(DS 의 절반으로) 긋는다. 흐름선 하나는 많아야 400 토막이다 (07_aero 의 flowLine). 자리가 모자라면 점선이 화면 끝까지 가지 못하고 끊긴다
-  const lift = paperArrow(CORAL, .34, decoP), push = paperArrow(SKY, .34, decoP), nLift = note('날개는 위로', 'hand'), nPush = note('공기는 아래로', 'hand sky'), nStall = note('공기가 떨어져 나가', 'hand');
+  const lift = paperArrow(CORAL, .34, decoP), push = paperArrow(SKY, .34, decoP), nLift = note(tell('날개는 위로', '양력'), 'hand'), nPush = note(tell('공기는 아래로', '내리흐름'), 'hand sky'), nStall = note(tell('공기가 떨어져 나가', '흐름 박리'), 'hand');
   let deg = NaN, flow = null, L = [], hi = null, lo2 = null, tau = 0, solved = -1e9, cost = 0, coarse = false, narrow = null; const v1 = V(), v2 = V(), r = rng(7), EDDY = Array.from({ length: 16 }, () => [r(), .18 + r() * .64, r() * 6.28, r() < .5 ? 1 : -1, .6 + r() * .4]);
-  const show = () => { out.textContent = `${(+input.value).toFixed(0)}°`; input.setAttribute('aria-valuetext', +input.value < 0 ? `앞을 ${-input.value}도 숙임` : `날개를 ${+input.value}도 세움`); }; input.addEventListener('input', show);
+  const show = () => { out.textContent = `${(+input.value).toFixed(0)}°`; input.setAttribute('aria-valuetext', +input.value < 0 ? tell(`앞을 ${-input.value}도 숙임`, `받음각 ${input.value}도`) : tell(`날개를 ${+input.value}도 세움`, `받음각 ${+input.value}도`)); }; input.addEventListener('input', show);
   // 한마디는 막대의 자리마다 정해 둔다. 그래야 어느 쪽에서 왔든 같은 자리에서는 같은 말을 한다
   //   0 눌림, 1 거의 못 밂, 2 세울수록 커짐, 3 가장 큼 (가장 큰 값의 98% 를 넘는 자리), 4 실속 (가장 큰 자리를 지나침)
-  const SAY = ['앞을 숙이면 거꾸로야. 공기를 위로 밀어서, 날개는 아래로 눌려.', '날개를 눕히면 공기를 거의 못 밀어. 뜨는 힘도 조금뿐이야.', '날개를 세울수록 공기를 더 세게 아래로 밀어. 뜨는 힘도 커져!', '딱 좋아! 이만큼 세웠을 때 뜨는 힘이 가장 커.', '너무 세웠어! 공기가 날개 등에서 떨어져 나가서 뜨는 힘이 뚝 줄어. 이게 실속이야.'];
+  const SAY = [tell('앞을 숙이면 거꾸로야. 공기를 위로 밀어서, 날개는 아래로 눌려.', '받음각이 더 작아지면 공기를 위로 꺾게 되어 양력이 아래로 향합니다.'), tell('날개를 눕히면 공기를 거의 못 밀어. 뜨는 힘도 조금뿐이야.', '받음각이 0° 부근이면 공기를 거의 꺾지 못해 양력이 작습니다.'), tell('날개를 세울수록 공기를 더 세게 아래로 밀어. 뜨는 힘도 커져!', '실속 전까지 양력은 받음각에 거의 비례해 커집니다. 윗면의 압력이 그만큼 낮아집니다.'), tell('딱 좋아! 이만큼 세웠을 때 뜨는 힘이 가장 커.', '최대 양력에 이르는 받음각입니다. 여기서 더 들면 양력이 줄기 시작합니다.'), tell('너무 세웠어! 공기가 날개 등에서 떨어져 나가서 뜨는 힘이 뚝 줄어. 이게 실속이야.', '윗면의 흐름이 떨어져 나가 양력이 급히 줄고 항력이 커집니다. 이것이 실속입니다.')];
   const STOPS = Array.from({ length: input.max - input.min + 1 }, (_, i) => foilFlow(fb, +input.min + i).cl), BEST = Math.max(...STOPS), KIND = STOPS.map((cl, i) => cl < -.05 ? 0 : +input.min + i < 1 ? 1 : cl > .98 * BEST ? 3 : i > STOPS.indexOf(BEST) ? 4 : 2);
   // 흐름을 푼다. 앞전에서 위아래로 갈라지는 흐름선을 거슬러 올라가 그 높이(h0)를 찾고, 그 위아래로 같은 간격을 두고 흐름선을 띄운다
   // rough: 막대를 움직이는 동안. 흐름선을 두 배 성기게 이어서 시간을 반으로 줄인다. 멈추면 제대로 다시 푼다
@@ -1968,7 +2047,7 @@ SCENES.wing = (() => {
       for (const P of [hi, under]) for (let q = 3; q < P.length; q += 3) { at(P[q - 3], P[q - 2], v); at(P[q], P[q + 1], w); bound.seg(k++, v.x, v.y, v.z, w.x, w.y, w.z); }
     }
     bound.done(k);
-    bar(s.cl / BEST); barEl.classList.toggle('bad', s.f < .6);
+    bar(s.cl / BEST); fCl(s.cl.toFixed(2)); fFlow(s.f < .95 ? '박리' : '부착'); barEl.classList.toggle('bad', s.f < .6);
   }
   // 굽은 선 P 에서, 바람 방향으로 잰 자리가 x 인 점을 찾는다
   const along = (P, x, o) => { const ca = flow.ca, sa = flow.sa; let q = 3; while (q < P.length - 3 && P[q] * ca + P[q + 1] * sa < x) q += 3; const a = P[q - 3] * ca + P[q - 2] * sa, b = P[q] * ca + P[q + 1] * sa, f = clamp((x - a) / (b - a || 1)); return o.set(lerp(P[q - 3], P[q], f), lerp(P[q - 2], P[q + 1], f)); }, p2 = V2(), q2 = V2();

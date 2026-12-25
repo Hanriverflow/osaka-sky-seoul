@@ -23,6 +23,10 @@
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
 } }
 </script>
+<script>
+// 아이용과 어른용 가운데 무엇을 보여 줄지 글이 나오기 전에 정한다 (01_talk)
+{ let t = new URLSearchParams(location.search).get('for'); try { if (!/^(kids|adult)$/.test(t)) t = localStorage.getItem('osaka-plane-talk'); } catch { /* 저장소 사용 불가 */ } document.documentElement.classList.toggle('grown', t === 'adult'); }
+</script>
 <style>
 :root {
   --paper: #fbf6ec; --paper-2: #f3eadb; --ink: #22305a; --ink-2: #555d7c; --line: #d9cdb8;
@@ -264,6 +268,27 @@ input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 
 @media (pointer: coarse) and (min-aspect-ratio: 1001/1000) { #dots { right: 4px; } #dots button { width: 40px; height: 32px; } }
 /* 낮은 화면에서는 점 열 개가 소리 단추에 닿지 않게 촘촘히 놓는다 */
 @media (min-aspect-ratio: 1001/1000) and (max-height: 440px) { #dots button { height: 26px; } }
+/* 세워 든 작은 휴대폰에서는 점 열 개가 조작판에 닿지 않게 위로 올리고 촘촘히 놓는다 */
+@media (max-width: 759.98px) and (min-height: 480px) and (max-height: 760px) { #dots { top: 43%; } #dots button { height: 21px; } }
+
+/* 말투. 글은 둘 다 적혀 있고 고른 쪽만 보인다. 어른용은 손글씨 대신 본문 글꼴을 쓰고, 조작판에 수치를 더 보여 준다 */
+html:not(.grown) .g, html.grown .k { display: none !important; }
+#talk { display: inline-flex; gap: 2px; margin-left: 14px; vertical-align: baseline; pointer-events: auto; }
+#talk button { position: relative; padding: 2px 8px; border: 1px solid transparent; border-radius: 99px; background: none; font: 13.5px/1.3 var(--sans); color: var(--ink-2); cursor: pointer; }
+#talk button::before { content: ""; position: absolute; inset: -10px -1px; }
+#talk button[aria-pressed="true"] { border-color: var(--line); background: #fffaf0; color: var(--ink); font-weight: 700; }
+.grown .say { font: 16.5px/1.6 var(--serif); min-height: 3.2em; margin-top: .7em; }
+.grown .say b { font: inherit; }
+.grown .note.hand { font: 700 15px/1.2 var(--serif); }
+.grown .note.hand b { font: inherit; }
+.grown #hint { font: 15px var(--sans); transform: translateX(-50%); }
+.facts { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; grid-auto-columns: 1fr; }
+@media (max-width: 759.98px), (max-height: 560px) {
+  .grown .say { font-size: 14.5px; line-height: 1.5; min-height: 3em; margin-top: .4em; }
+  .facts dt { font-size: 12px; } .facts dd { font-size: 15.5px; } .facts { margin-top: 4px; }
+  .grown .ctl[data-ch="engine"] .nums { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-height: 560px) { .facts { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; } }
 </style>
 </head>
@@ -274,52 +299,53 @@ input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 
 <div id="veil" aria-hidden="true"></div>
 <header id="top">
   <a href="index.html">← 오사카에서 집으로</a>
+  <span id="talk" role="group" aria-label="설명의 말투"><button type="button" data-for="kids">아이용</button><button type="button" data-for="adult">어른용</button></span>
   <div class="chs">
     <section class="ch on" data-ch="intro">
-      <h1>비행기는 <br>어떻게 날까?</h1>
-      <p class="lead">우리가 타고 온 비행기야. 이리저리 돌려 보면서 구석구석 살펴보자.</p>
+      <h1><span class="k">비행기는 <br>어떻게 날까?</span><span class="g">비행기가 <br>나는 원리</span></h1>
+      <p class="lead"><span class="k">우리가 타고 온 비행기야. 이리저리 돌려 보면서 구석구석 살펴보자.</span><span class="g">에어버스 A320은 길이 37.6m, 폭 35.8m, 이륙 무게 60톤이 넘는 기계입니다. 끌어서 돌려 보면서 구조부터 살펴보겠습니다.</span></p>
     </section>
     <section class="ch" data-ch="parts">
-      <h2>하나씩 <br>떼어 보면</h2>
-      <p class="lead">비행기는 이렇게 여러 부품이 모여서 만들어져. 궁금한 부품이나 이름표를 눌러 봐. 무슨 일을 하는지 알려 줄게.</p>
+      <h2><span class="k">하나씩 <br>떼어 보면</span><span class="g">부품으로 <br>나눠 보면</span></h2>
+      <p class="lead"><span class="k">비행기는 이렇게 여러 부품이 모여서 만들어져. 궁금한 부품이나 이름표를 눌러 봐. 무슨 일을 하는지 알려 줄게.</span><span class="g">주요 부품 21가지를 나눠 놓았습니다. 부품이나 이름표를 누르면 하는 일을 볼 수 있습니다.</span></p>
     </section>
     <section class="ch" data-ch="whole">
-      <h2>다시 <br>하나로</h2>
-      <p class="lead">부품이 모두 제자리에 딱 맞게 모이면, 하늘을 나는 비행기가 돼. 그런데 이 무거운 게 어떻게 하늘에 뜰까?</p>
+      <h2><span class="k">다시 <br>하나로</span><span class="g">무엇이 <br>띄우는가</span></h2>
+      <p class="lead"><span class="k">부품이 모두 제자리에 딱 맞게 모이면, 하늘을 나는 비행기가 돼. 그런데 이 무거운 게 어떻게 하늘에 뜰까?</span><span class="g">모든 부품은 네 가지 힘을 다스리기 위해 있습니다. 이제 그 힘이 어떻게 생기고 균형을 이루는지 차례로 보겠습니다.</span></p>
     </section>
     <section class="ch" data-ch="forces">
-      <h2>네 가지 <br>힘</h2>
-      <p class="lead">달리고 나는 비행기는 네 가지 힘을 받아. 위로 <span class="nb">뜨는 힘(양력)</span>, 아래로 당기는 <span class="nb">무게(중력)</span>, 앞으로 <span class="nb">미는 힘(추력)</span>, 공기가 <span class="nb">막는 힘(항력)</span>이야. 화살표가 길수록 센 힘이야.</p>
+      <h2><span class="k">네 가지 <br>힘</span><span class="g">네 가지 <br>힘</span></h2>
+      <p class="lead"><span class="k">달리고 나는 비행기는 네 가지 힘을 받아. 위로 <span class="nb">뜨는 힘(양력)</span>, 아래로 당기는 <span class="nb">무게(중력)</span>, 앞으로 <span class="nb">미는 힘(추력)</span>, 공기가 <span class="nb">막는 힘(항력)</span>이야. 화살표가 길수록 센 힘이야.</span><span class="g"><span class="nb">양력과 중력</span>, <span class="nb">추력과 항력</span>이 짝을 이룹니다. 등속 수평 비행에서는 두 짝이 각각 균형을 이룹니다. 화살표 길이는 힘의 크기입니다.</span></p>
       <p class="say" id="forces-say" aria-live="polite"></p>
     </section>
     <section class="ch" data-ch="wing">
-      <h2>날개가 <br>하는 일</h2>
-      <p class="lead">날개를 싹둑 잘라서 옆에서 보자. 날개는 지나가는 공기를 아래로 밀어 내려. 그러면 공기가 날개를 위로 밀어 올려 줘. 나란히 출발한 점들을 봐. 날개 위로 간 공기가 더 빨리 지나가.</p>
+      <h2><span class="k">날개가 <br>하는 일</span><span class="g">양력이 <br>생기는 법</span></h2>
+      <p class="lead"><span class="k">날개를 싹둑 잘라서 옆에서 보자. 날개는 지나가는 공기를 아래로 밀어 내려. 그러면 공기가 날개를 위로 밀어 올려 줘. 나란히 출발한 점들을 봐. 날개 위로 간 공기가 더 빨리 지나가.</span><span class="g">날개는 공기를 아래로 꺾고 그 반작용으로 양력을 얻습니다. 압력으로 보면 윗면이 낮고 아랫면이 높습니다. 위아래로 갈라진 공기가 뒤에서 동시에 만난다는 설명은 틀렸습니다. 윗면 공기가 먼저 도착합니다.</span></p>
       <p class="say" id="wing-say" aria-live="polite"></p>
     </section>
     <section class="ch" data-ch="engine">
-      <h2>엔진은 <br>커다란 선풍기</h2>
-      <p class="lead">풍선을 불었다 놓으면 바람은 뒤로, 풍선은 앞으로 날아가지? 엔진도 공기를 뒤로 세게 내던져서 앞으로 가. 반으로 갈라서 속을 보자.</p>
+      <h2><span class="k">엔진은 <br>커다란 선풍기</span><span class="g">터보팬 <br>엔진</span></h2>
+      <p class="lead"><span class="k">풍선을 불었다 놓으면 바람은 뒤로, 풍선은 앞으로 날아가지? 엔진도 공기를 뒤로 세게 내던져서 앞으로 가. 반으로 갈라서 속을 보자.</span><span class="g">많은 공기를 뒤로 가속하고 그 반작용으로 추력을 얻습니다. 같은 추력이라면 많은 공기를 천천히 미는 쪽이 효율이 높아서, 여객기 엔진은 팬이 큽니다.</span></p>
       <p class="say" id="engine-say" aria-live="polite"></p>
     </section>
     <section class="ch" data-ch="turn">
-      <h2>방향 <br>바꾸기</h2>
-      <p class="lead">고개를 갸우뚱, 끄덕끄덕, 도리도리 해 봐. 비행기도 날개와 꼬리에 달린 작은 판으로 똑같이 움직여. 조종간을 움직여 보자.</p>
+      <h2><span class="k">방향 <br>바꾸기</span><span class="g">세 축의 <br>조종</span></h2>
+      <p class="lead"><span class="k">고개를 갸우뚱, 끄덕끄덕, 도리도리 해 봐. 비행기도 날개와 꼬리에 달린 작은 판으로 똑같이 움직여. 조종간을 움직여 보자.</span><span class="g">비행기는 롤, 피치, 요 세 축으로 움직입니다. 날개와 꼬리의 조종면이 각 축을 맡습니다. 사이드스틱과 페달을 움직여 보세요.</span></p>
       <p class="say" id="turn-say" aria-live="polite"></p>
     </section>
     <section class="ch" data-ch="phases">
-      <h2>뜰 때와 <br>내릴 때</h2>
-      <p class="lead">날개는 때에 따라 모양을 바꿔. 느리게 날아야 할 때는 넓고 둥글게 펼치고, 빨리 날 때는 작고 매끈하게 접어.</p>
+      <h2><span class="k">뜰 때와 <br>내릴 때</span><span class="g">이륙, 순항, <br>착륙</span></h2>
+      <p class="lead"><span class="k">날개는 때에 따라 모양을 바꿔. 느리게 날아야 할 때는 넓고 둥글게 펼치고, 빨리 날 때는 작고 매끈하게 접어.</span><span class="g">양력은 속도의 제곱에 비례하므로 느릴 때는 날개 모양을 바꿔 모자란 양력을 채웁니다. 단계마다 날개가 어떻게 달라지는지 비교해 보세요.</span></p>
       <p class="say" id="phases-say" aria-live="polite"></p>
     </section>
     <section class="ch" data-ch="inside">
-      <h2>몸통 속 <br>구경하기</h2>
-      <p class="lead">비행기 속에는 무엇이 숨어 있을까? 사람이 타는 곳, 짐이 타는 곳, 기름이 타는 곳이 다 따로 있어.</p>
+      <h2><span class="k">몸통 속 <br>구경하기</span><span class="g">동체 <br>내부</span></h2>
+      <p class="lead"><span class="k">비행기 속에는 무엇이 숨어 있을까? 사람이 타는 곳, 짐이 타는 곳, 기름이 타는 곳이 다 따로 있어.</span><span class="g">객실 바닥을 사이에 두고 위는 승객, 아래는 화물이 차지합니다. 연료는 날개와 그 사이의 중앙 탱크에 싣습니다.</span></p>
       <p class="say" id="inside-say" aria-live="polite"></p>
     </section>
     <section class="ch" data-ch="end">
-      <h2>이제 <br>날아 볼까?</h2>
-      <p class="lead">엔진은 공기를 뒤로, 날개는 공기를 아래로 밀어. 작은 부품들이 힘을 모아 우리를 집까지 데려다줬어.</p>
+      <h2><span class="k">이제 <br>날아 볼까?</span><span class="g">다시 <br>하늘로</span></h2>
+      <p class="lead"><span class="k">엔진은 공기를 뒤로, 날개는 공기를 아래로 밀어. 작은 부품들이 힘을 모아 우리를 집까지 데려다줬어.</span><span class="g">공기를 뒤로 밀어 추력을, 아래로 밀어 양력을 얻습니다. 비행기는 뉴턴의 법칙 위에서 납니다.</span></p>
       <p class="say" id="end-say" aria-live="polite"></p>
     </section>
   </div>
@@ -333,62 +359,66 @@ input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 
 <div id="notes" aria-hidden="true"></div>
 <aside id="panel" aria-label="조작판">
   <div class="ctl" data-ch="forces">
-    <label class="row" for="forces-v"><span>얼마나 빨리 달릴까?</span><output id="forces-v-out" for="forces-v" aria-live="off">시속 0km</output></label>
+    <label class="row" for="forces-v"><span><span class="k">얼마나 빨리 달릴까?</span><span class="g">활주 속도</span></span><output id="forces-v-out" for="forces-v" aria-live="off">시속 0km</output></label>
     <input id="forces-v" type="range" min="0" max="320" step="2" value="0">
-    <div class="row sub"><span id="forces-lift-t">뜨는 힘 0톤</span><span class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="무게에 견준 뜨는 힘"><i id="forces-lift"></i></span><span id="forces-w"></span></div>
+    <div class="row sub"><span id="forces-lift-t">뜨는 힘 0톤</span><span class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="무게에 견준 뜨는 힘" data-g="무게 대비 양력"><i id="forces-lift"></i></span><span id="forces-w"></span></div>
+    <dl class="nums facts g"><div><dt>받음각</dt><dd id="forces-deg">–</dd></div><div><dt>양력 계수</dt><dd id="forces-cl">–</dd></div><div><dt>양항비</dt><dd id="forces-ld">–</dd></div></dl>
     <div class="seg"><button type="button" id="forces-go">출발!</button></div>
   </div>
   <div class="ctl" data-ch="wing">
-    <label class="row" for="wing-aoa"><span>날개를 얼마나 세울까?</span><output id="wing-aoa-out" for="wing-aoa" aria-live="off">5°</output></label>
+    <label class="row" for="wing-aoa"><span><span class="k">날개를 얼마나 세울까?</span><span class="g">받음각</span></span><output id="wing-aoa-out" for="wing-aoa" aria-live="off">5°</output></label>
     <input id="wing-aoa" type="range" min="-2" max="22" step="1" value="5">
-    <div class="row sub"><span>뜨는 힘</span><span class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="뜨는 힘의 크기"><i id="wing-lift"></i></span></div>
+    <div class="row sub"><span><span class="k">뜨는 힘</span><span class="g">양력</span></span><span class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="뜨는 힘의 크기" data-g="양력의 크기"><i id="wing-lift"></i></span></div>
+    <dl class="nums facts g"><div><dt>양력 계수</dt><dd id="wing-cl">–</dd></div><div><dt>윗면의 흐름</dt><dd id="wing-flow">–</dd></div></dl>
   </div>
   <div class="ctl" data-ch="engine">
-    <label class="row" for="engine-lever"><span>엔진을 얼마나 세게 돌릴까?</span></label>
-    <div class="row sub lever"><span>살살</span><input id="engine-lever" type="range" min="0" max="100" step="5" value="60"><span>힘껏</span></div>
+    <label class="row" for="engine-lever"><span><span class="k">엔진을 얼마나 세게 돌릴까?</span><span class="g">추력 레버</span></span></label>
+    <div class="row sub lever"><span><span class="k">살살</span><span class="g">최소</span></span><input id="engine-lever" type="range" min="0" max="100" step="5" value="60"><span><span class="k">힘껏</span><span class="g">최대</span></span></div>
     <dl class="nums">
-      <div><dt>엔진 하나의 힘</dt><dd id="engine-thrust"></dd></div>
-      <div><dt>팬이 도는 빠르기</dt><dd id="engine-rps"></dd></div>
-      <div><dt>삼키는 공기</dt><dd id="engine-air"></dd></div>
+      <div><dt><span class="k">엔진 하나의 힘</span><span class="g">엔진 1기 추력</span></dt><dd id="engine-thrust"></dd></div>
+      <div><dt><span class="k">팬이 도는 빠르기</span><span class="g">팬 회전수</span></dt><dd id="engine-rps"></dd></div>
+      <div><dt><span class="k">삼키는 공기</span><span class="g">흡입 공기</span></dt><dd id="engine-air"></dd></div>
+      <div class="g"><dt>팬 배기 속도</dt><dd id="engine-v"></dd></div>
     </dl>
-    <div class="row sub share"><span class="cold">팬이 민 찬 바람</span><span class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="엔진이 미는 힘"><i id="engine-bar"></i></span><span class="hot">뜨거운 바람</span></div>
+    <div class="row sub share"><span class="cold"><span class="k">팬이 민 찬 바람</span><span class="g">팬(바이패스)</span></span><span class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="엔진이 미는 힘" data-g="엔진 추력"><i id="engine-bar"></i></span><span class="hot"><span class="k">뜨거운 바람</span><span class="g">코어 배기</span></span></div>
   </div>
   <div class="ctl" data-ch="turn">
     <div class="turn-box">
       <div>
-        <span class="turn-cap">조종간</span>
-        <div class="turn-pad" id="turn-pad" tabindex="0" role="application" aria-roledescription="조종간" data-keys aria-label="조종간. 화살표 키를 누르고 있는 동안 움직여. 왼쪽과 오른쪽 키는 옆으로 기울이기, 위 키는 밀기, 아래 키는 당기기야.">
+        <span class="turn-cap"><span class="k">조종간</span><span class="g">사이드스틱</span></span>
+        <div class="turn-pad" id="turn-pad" tabindex="0" role="application" aria-roledescription="조종간" data-keys aria-label="조종간. 화살표 키를 누르고 있는 동안 움직여. 왼쪽과 오른쪽 키는 옆으로 기울이기, 위 키는 밀기, 아래 키는 당기기야." data-g="사이드스틱. 화살표 키를 누르고 있는 동안 움직입니다. 왼쪽과 오른쪽 키는 기울이기, 위 키는 밀기, 아래 키는 당기기입니다.">
           <span class="t" aria-hidden="true">밀기</span><span class="l" aria-hidden="true">왼쪽</span><span class="r" aria-hidden="true">오른쪽</span><span class="b" aria-hidden="true">당기기</span><i id="turn-knob"></i>
         </div>
       </div>
       <div class="turn-side">
-        <dl class="nums"><div><dt>기울기</dt><dd id="turn-bank">0°</dd></div><div id="turn-rad-box" style="visibility:hidden"><dt>원 가운데까지</dt><dd id="turn-rad">약 3km</dd></div></dl>
-        <div class="row sub"><span>왼발</span><label for="turn-rud">발판</label><span>오른발</span></div>
+        <dl class="nums"><div><dt>기울기</dt><dd id="turn-bank">0°</dd></div><div id="turn-rad-box" style="visibility:hidden"><dt><span class="k">원 가운데까지</span><span class="g">선회 반지름</span></dt><dd id="turn-rad">약 3km</dd></div></dl>
+        <div class="row sub"><span><span class="k">왼발</span><span class="g">왼쪽</span></span><label for="turn-rud"><span class="k">발판</span><span class="g">페달</span></label><span><span class="k">오른발</span><span class="g">오른쪽</span></span></div>
         <input id="turn-rud" type="range" min="-1" max="1" step=".05" value="0" aria-valuetext="가운데">
-        <div class="seg"><button type="button" id="turn-level">반듯하게</button></div>
+        <div class="seg"><button type="button" id="turn-level"><span class="k">반듯하게</span><span class="g">수평으로</span></button></div>
       </div>
     </div>
   </div>
   <div class="ctl" data-ch="phases">
-    <div class="seg" role="group" aria-label="언제의 날개를 볼까?">
-      <button type="button" id="phases-0" aria-pressed="false">뜰 때</button>
-      <button type="button" id="phases-1" aria-pressed="true">날아갈 때</button>
-      <button type="button" id="phases-2" aria-pressed="false">내릴 때</button>
-      <button type="button" id="phases-3" aria-pressed="false">땅에 닿으면</button>
+    <div class="seg" role="group" aria-label="언제의 날개를 볼까?" data-g="비행 단계">
+      <button type="button" id="phases-0" aria-pressed="false"><span class="k">뜰 때</span><span class="g">이륙</span></button>
+      <button type="button" id="phases-1" aria-pressed="true"><span class="k">날아갈 때</span><span class="g">순항</span></button>
+      <button type="button" id="phases-2" aria-pressed="false"><span class="k">내릴 때</span><span class="g">접근</span></button>
+      <button type="button" id="phases-3" aria-pressed="false"><span class="k">땅에 닿으면</span><span class="g">접지</span></button>
     </div>
-    <div class="row"><span>빠르기</span><output id="phases-v" for="phases-0 phases-1 phases-2 phases-3"></output></div>
-    <div class="row sub"><span>엔진 힘</span><span class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="뜰 때에 견준 엔진의 힘"><i id="phases-power"></i></span></div>
-    <div class="row sub"><span>뜨는 힘</span><span class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="날 때에 견준 뜨는 힘"><i id="phases-lift"></i></span></div>
+    <div class="row"><span><span class="k">빠르기</span><span class="g">속도</span></span><output id="phases-v" for="phases-0 phases-1 phases-2 phases-3"></output></div>
+    <div class="row sub"><span><span class="k">엔진 힘</span><span class="g">추력</span></span><span class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="뜰 때에 견준 엔진의 힘" data-g="이륙 대비 추력"><i id="phases-power"></i></span></div>
+    <div class="row sub"><span><span class="k">뜨는 힘</span><span class="g">양력</span></span><span class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="날 때에 견준 뜨는 힘" data-g="비행 중 대비 양력"><i id="phases-lift"></i></span></div>
+    <dl class="nums facts g"><div><dt>양력 계수</dt><dd id="phases-cl">–</dd></div><div><dt>양항비</dt><dd id="phases-ld">–</dd></div></dl>
   </div>
   <div class="ctl" data-ch="inside">
-    <div class="row"><span>어디를 들여다볼까?</span></div>
-    <div class="seg" role="group" aria-label="어디를 들여다볼까?">
+    <div class="row"><span><span class="k">어디를 들여다볼까?</span><span class="g">볼 곳</span></span></div>
+    <div class="seg" role="group" aria-label="어디를 들여다볼까?" data-g="볼 곳">
       <button type="button" id="inside-0" aria-pressed="true">전체</button>
       <button type="button" id="inside-1" aria-pressed="false">조종실</button>
       <button type="button" id="inside-2" aria-pressed="false">객실</button>
-      <button type="button" id="inside-3" aria-pressed="false">짐칸</button>
-      <button type="button" id="inside-4" aria-pressed="false">기름통</button>
-      <button type="button" id="inside-5" aria-pressed="false">꼬리</button>
+      <button type="button" id="inside-3" aria-pressed="false"><span class="k">짐칸</span><span class="g">화물칸</span></button>
+      <button type="button" id="inside-4" aria-pressed="false"><span class="k">기름통</span><span class="g">연료</span></button>
+      <button type="button" id="inside-5" aria-pressed="false"><span class="k">꼬리</span><span class="g">APU</span></button>
     </div>
   </div>
   <div class="ctl" data-ch="end">
@@ -408,7 +438,7 @@ input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 
   <button type="button" aria-label="몸통 속 구경하기"></button>
   <button type="button" aria-label="이제 날아 볼까?"></button>
 </nav>
-<p id="hint">끌어서 돌려 보고, 아래로 내려 봐!</p>
+<p id="hint"><span class="k">끌어서 돌려 보고, 아래로 내려 봐!</span><span class="g">끌어서 돌리고, 아래로 내리세요</span></p>
 <div id="msg" role="alert"></div>
 
 <script type="module" id="app">

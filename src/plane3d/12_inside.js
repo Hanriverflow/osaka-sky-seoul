@@ -88,21 +88,21 @@ SCENES.inside = (() => {
   // ── 볼 곳. shot·phone·side 는 CH 의 것과 같은 꼴이다
   const AIR = isa(cruise().h).p / isa(0).p, thin = Math.floor(1 / AIR);   // 날아갈 때 바깥 공기의 압력은 땅의 thin 분의 1 이 안 된다
   const SPOTS = [
-    { shot: { az: -60, el: 9, d: 12, x: -.6, up: .25, z: ST(3.7) }, phone: { d: 9.5, z: ST(3.1), box: [.3, .3] }, say: '조종사 두 분이 나란히 앉는 곳이야. 화면을 보면 높이와 빠르기, 가는 길을 다 알 수 있어.' },
-    { shot: { az: -114, el: 6, d: 17, x: -.4, up: .35, z: ST(13.2) }, phone: { d: 12.5, z: ST(12.4), box: [.3, .3] }, say: `한 줄에 여섯 명씩 서른 줄, ${ROWS * 6}명이 타! 높은 하늘은 공기가 땅의 ${thin}분의 1도 안 돼서, 안에 꼭꼭 채워 둬.` },
-    { shot: { az: -108, el: 6, d: 14, x: -1, up: -.6, z: ST(9) }, phone: { d: 9.6, box: [.28, .28] }, say: '우리 발밑은 짐칸이야. 여행 가방도 여기 차곡차곡 누워서 같이 날아왔어.' },
-    { shot: { az: -128, el: 38, d: 27, x: -7, up: -.8, z: ST(15.8) }, phone: { d: 19, box: [.3, .3] }, say: '날개 속은 커다란 기름통! 배 속의 통까지 다 채우면 욕조 100개가 넘는 기름이 들어가.' },
-    { shot: { az: -104, el: 11, d: 12, x: -.4, up: 1.05, z: ST(36) }, phone: { d: 8, box: [.28, .28] }, say: '꼬리 끝에 작은 엔진이 하나 더 있어! 땅에 서 있을 때 전기와 시원한 바람을 만들어 줘.' },
+    { shot: { az: -60, el: 9, d: 12, x: -.6, up: .25, z: ST(3.7) }, phone: { d: 9.5, z: ST(3.1), box: [.3, .3] }, say: tell('조종사 두 분이 나란히 앉는 곳이야. 화면을 보면 높이와 빠르기, 가는 길을 다 알 수 있어.', '기장과 부기장이 앉는 조종실입니다. 화면에 자세, 고도, 속도, 항로가 나오고 바깥쪽 손으로 사이드스틱을 잡습니다.') },
+    { shot: { az: -114, el: 6, d: 17, x: -.4, up: .35, z: ST(13.2) }, phone: { d: 12.5, z: ST(12.4), box: [.3, .3] }, say: tell(`한 줄에 여섯 명씩 서른 줄, ${ROWS * 6}명이 타! 높은 하늘은 공기가 땅의 ${thin}분의 1도 안 돼서, 안에 꼭꼭 채워 둬.`, `6석 ${ROWS}열, ${ROWS * 6}석 배치입니다. 순항 고도의 기압은 지상의 ${Math.round(AIR * 100)}% 정도라 객실을 여압합니다.`) },
+    { shot: { az: -108, el: 6, d: 14, x: -1, up: -.6, z: ST(9) }, phone: { d: 9.6, box: [.28, .28] }, say: tell('우리 발밑은 짐칸이야. 여행 가방도 여기 차곡차곡 누워서 같이 날아왔어.', '객실 바닥 아래는 화물칸입니다. 위탁 수하물과 화물을 무게 균형에 맞춰 앞뒤로 나눠 싣습니다.') },
+    { shot: { az: -128, el: 38, d: 27, x: -7, up: -.8, z: ST(15.8) }, phone: { d: 19, box: [.3, .3] }, say: tell('날개 속은 커다란 기름통! 배 속의 통까지 다 채우면 욕조 100개가 넘는 기름이 들어가.', '날개 구조 자체가 연료 탱크입니다. 중앙 탱크까지 2만 리터가 넘게 들어가고, 연료 무게는 비행 중 날개가 위로 휘는 힘을 덜어 줍니다.') },
+    { shot: { az: -104, el: 11, d: 12, x: -.4, up: 1.05, z: ST(36) }, phone: { d: 8, box: [.28, .28] }, say: tell('꼬리 끝에 작은 엔진이 하나 더 있어! 땅에 서 있을 때 전기와 시원한 바람을 만들어 줘.', '보조 동력 장치(APU)입니다. 주 엔진이 꺼져 있을 때 전기와 압축 공기를 공급하고, 엔진 시동에도 쓰입니다.') },
   ];
   // 이름표: 가리키는 자리와 핀이 뻗는 쪽(m). s = 언제 나오는지 (−1 은 통째로 볼 때, 나머지는 그곳에 다가갔을 때). go 가 있으면 화면에서 눌러도 그곳으로 간다
   const tag = (s, text, at, d, go, phone = true) => ({ s, n: note(text), at: V(...at), d: V(...d), go, phone, w: 0, p: V(), q: V() }), wingP = inWing(8, .4, .7);
   const TAGS = [
-    tag(-1, '조종실', on(3.95, .9, 0), [0, 3.4, -2.4], 0), tag(-1, '객실', on(15.6, 1.2, 0), [0, 3.6, 0], 1), tag(-1, '짐칸', on(9, -1.2, 0), [-2, -3.4, 0], 2), tag(-1, '기름통', wingP, [-1.2, -3.4, 1], 3), tag(-1, '꼬리 엔진', on(36.3, 1.05, 0), [-1, -2.8, 2], 4),
-    tag(0, '조종사 자리', [-.7, .35, ST(3.42)], [0, .2, 1.5]), tag(0, '화면', [-.75, .06, ST(2.2)], [-.2, -1.15, -.5]), tag(0, '조종간', [-1.05, .02, ST(2.84)], [-.2, -1.3, .5]),
-    tag(1, '머리 위 선반', [1.04, 1.12, ST(12.2)], [0, 1.7, 0]), tag(1, '의자', [-1.42, -.03, ST(12.55)], [-1, -1.9, -1]), tag(1, '창', [1.86, .72, ST(A320.exits[1].st + A320.winPitch * 2)], [0, 2, 0], undefined, false),
-    tag(2, '여행 가방', [-1.2, -.95, ST(9.8)], [0, -1.5, 1]), tag(2, '객실', on(9.7, 1.1, 0), [0, 1.4, 0]),
-    tag(3, '기름', inWing(6.2, .42, .62), [0, 2.6, 0]), tag(3, '갈비뼈', inWing(X0 + (X1 - X0) * 8 / 11, .5, .9), [0, 2.2, 1]),
-    tag(4, '작은 엔진', [-.34, 1.12, ST(36.2)], [0, 1.1, -.4]), tag(4, '뜨거운 바람이 나가는 곳', [0, 1.225, ST(LEN)], [0, -1, .2]),
+    tag(-1, '조종실', on(3.95, .9, 0), [0, 3.4, -2.4], 0), tag(-1, '객실', on(15.6, 1.2, 0), [0, 3.6, 0], 1), tag(-1, tell('짐칸', '화물칸'), on(9, -1.2, 0), [-2, -3.4, 0], 2), tag(-1, tell('기름통', '연료 탱크'), wingP, [-1.2, -3.4, 1], 3), tag(-1, tell('꼬리 엔진', 'APU'), on(36.3, 1.05, 0), [-1, -2.8, 2], 4),
+    tag(0, tell('조종사 자리', '조종석'), [-.7, .35, ST(3.42)], [0, .2, 1.5]), tag(0, tell('화면', '계기 화면'), [-.75, .06, ST(2.2)], [-.2, -1.15, -.5]), tag(0, tell('조종간', '사이드스틱'), [-1.05, .02, ST(2.84)], [-.2, -1.3, .5]),
+    tag(1, '머리 위 선반', [1.04, 1.12, ST(12.2)], [0, 1.7, 0]), tag(1, tell('의자', '좌석'), [-1.42, -.03, ST(12.55)], [-1, -1.9, -1]), tag(1, '창', [1.86, .72, ST(A320.exits[1].st + A320.winPitch * 2)], [0, 2, 0], undefined, false),
+    tag(2, tell('여행 가방', '수하물'), [-1.2, -.95, ST(9.8)], [0, -1.5, 1]), tag(2, '객실', on(9.7, 1.1, 0), [0, 1.4, 0]),
+    tag(3, tell('기름', '연료'), inWing(6.2, .42, .62), [0, 2.6, 0]), tag(3, tell('갈비뼈', '리브'), inWing(X0 + (X1 - X0) * 8 / 11, .5, .9), [0, 2.2, 1]),
+    tag(4, tell('작은 엔진', 'APU'), [-.34, 1.12, ST(36.2)], [0, 1.1, -.4]), tag(4, tell('뜨거운 바람이 나가는 곳', 'APU 배기구'), [0, 1.225, ST(LEN)], [0, -1, .2]),
   ];
   const pins = inkLines(TAGS.length, INK, 1.2), dots = inkDots(TAGS.length, 6), say = sayer('inside-say'), btns = [-1, 0, 1, 2, 3, 4].map(i => $(`inside-${i + 1}`)); pins.m.depthTest = dots.m.depthTest = false; TAGS.forEach((_, i) => dots.col.set([.133, .188, .353], i * 3));
   const veil = $('veil'); let cur = -1, cw = 0; const v1 = V(), mark = i => { cur = i; btns.forEach((b, k) => b.setAttribute('aria-pressed', k === i + 1)); }, pick = i => { mark(i); lookFrom(shotOf(CH[chNow])); }; btns.forEach((b, k) => b.addEventListener('click', () => pick(k - 1)));
@@ -113,7 +113,7 @@ SCENES.inside = (() => {
     drive(want) { want.bob = cur < 0 ? 1 : .25; want.fan = .6; },
     draw(w, dt) {
       const k = smooth(.55, 1, w), e = CALM ? 1 : 1 - Math.exp(-dt * 7), nar = NARROW(), ease = (a, b) => Math.abs(b - a) < .004 ? b : a + (b - a) * e; I.visible = w > 0; open.value = w > 0 ? (LEN + 1) * smooth(.12, .97, w) : 0; rims.show(k);
-      say(cur, cur < 0 ? '왼쪽 옆을 활짝 열었어! 어디부터 들여다볼까?' : SPOTS[cur].say);
+      say(cur, cur < 0 ? tell('왼쪽 옆을 활짝 열었어! 어디부터 들여다볼까?', '왼쪽 외판을 걷어 낸 단면입니다. 보고 싶은 곳을 고르세요.') : SPOTS[cur].say);
       veil.classList.toggle('on', w > .5 && cur >= 0); veil.style.height = nar ? `${Math.round(seat.T + 44)}px` : ''; cw = ease(cw, cur < 0 && !nar && !SIDEWAYS() ? 1 : 0); cutG.quaternion.copy(camera.quaternion); cutG.position.set(9.6, -10.6, -shot.d * wide()).applyMatrix4(camera.matrixWorld); cutG.scale.setScalar(1.55); thickL.show(k * cw); thinL.show(k * cw);
       let n = 0; for (const t of TAGS) { t.w = ease(t.w, t.s === cur && (t.phone || !nar) ? 1 : 0); const a = k * t.w; decoP.localToWorld(t.p.copy(t.at)); t.q.copy(t.p).addScaledVector(t.d, nar && t.s < 0 ? .8 : 1); t.n.at(t.q, a); if (a > .02) { pins.seg(n, t.p.x, t.p.y, t.p.z, t.q.x, t.q.y, t.q.z); t.p.toArray(dots.pos, n++ * 3); } } pins.done(n); pins.show(k); dots.done(n); dots.show(k);
       if (!w) { cw = 0; for (const t of TAGS) t.w = 0; }
