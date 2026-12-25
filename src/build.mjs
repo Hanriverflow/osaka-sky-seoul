@@ -1,4 +1,6 @@
-// 소스를 합쳐 index.html 하나로 만든다:  node src/build.mjs [다른 출력 경로]
+// 소스를 합쳐 페이지를 만든다:  node src/build.mjs [index.html 의 다른 출력 경로]
+//   index.html    ← src/ 의 번호 붙은 소스 + shell.html
+//   plane3d.html  ← src/plane3d/ 의 번호 붙은 소스 + 그 폴더의 shell.html. index.html 과 같은 폴더에 만든다
 //   땅 사진은 map/ 폴더에 따로 있고, 여기서는 어떤 그림이 있는지 목록만 넣는다.
 //   site.json 에 공개 주소를 적으면 링크 미리보기 그림과, 파일로 열었을 때 땅 사진을 가져올 주소로 쓴다.
 import fs from 'node:fs';
@@ -55,25 +57,32 @@ app = fill(app, '/*BLUENOISE*/', read(here, 'bluenoise.b64').trim());
 app = fill(app, '/*MAP_LIST*/', JSON.stringify(list));
 app = fill(app, '/*SITE*/', site);
 let html = fill(fill(read(here, 'shell.html'), '/*FLIGHT_CORE*/', read(here, 'flight.js').trim()), '/*APP*/', app);
-html = fill(
-  html,
-  '<!--SHARE-->\n',
+const share = (page) =>
   site
-    ? `<meta property="og:url" content="${site}">\n<meta property="og:image" content="${site}assets/share.jpg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<link rel="canonical" href="${site}">\n`
-    : '',
-);
+    ? `<meta property="og:url" content="${site}${page}">\n<meta property="og:image" content="${site}assets/share.jpg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<link rel="canonical" href="${site}${page}">\n`
+    : '';
+html = fill(html, '<!--SHARE-->\n', share(''));
 
-// 문법이 틀리면 여기서 멈춘다. 있던 index.html 은 그대로 남는다
-const tmp = path.join(os.tmpdir(), `osaka-sky-${process.pid}.mjs`);
-fs.writeFileSync(tmp, app);
-const ok = spawnSync(process.execPath, ['--check', tmp], { stdio: 'inherit' }).status === 0;
-fs.rmSync(tmp);
-if (!ok) {
-  console.error('문법 오류가 있어 만들지 않았습니다.');
-  process.exit(1);
+// 비행기 설명 페이지
+const PLANE = path.join(here, 'plane3d'), planeOut = path.join(path.dirname(out), 'plane3d.html');
+const planeParts = fs.readdirSync(PLANE).filter((f) => /^\d\d_.*\.js$/.test(f)).sort();
+const planeApp = planeParts.map((f) => read(PLANE, f).trim()).join('\n\n');
+const planeHtml = fill(fill(read(PLANE, 'shell.html'), '/*APP*/', planeApp), '<!--SHARE-->\n', share('plane3d.html'));
+
+// 문법이 틀리면 여기서 멈춘다. 있던 페이지는 둘 다 그대로 남는다
+for (const [name, code] of [['index', app], ['plane3d', planeApp]]) {
+  const tmp = path.join(os.tmpdir(), `osaka-sky-${name}-${process.pid}.mjs`);
+  fs.writeFileSync(tmp, code);
+  const ok = spawnSync(process.execPath, ['--check', tmp], { stdio: 'inherit' }).status === 0;
+  fs.rmSync(tmp);
+  if (!ok) {
+    console.error(`${name}.html 에 문법 오류가 있어 만들지 않았습니다.`);
+    process.exit(1);
+  }
 }
 
 fs.writeFileSync(out, html);
+fs.writeFileSync(planeOut, planeHtml);
 console.log(
   `소스 ${parts.length}개, 땅 사진 ${count}장(가장 깊은 단계 ${
     Math.max(...Object.keys(list))
@@ -81,3 +90,4 @@ console.log(
     site ? '' : '\n공개 주소가 아직 없습니다. 정해지면 site.json 에 적고 다시 만들어 주세요.'
   }`,
 );
+console.log(`소스 ${planeParts.length}개 → ${planeOut} (${planeHtml.length.toLocaleString()}자)`);

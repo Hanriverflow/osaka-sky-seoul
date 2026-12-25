@@ -132,6 +132,7 @@ body.idle .hud.soft { opacity: 0; }
 .files { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; margin-top: 10px; }
 .txt { display: block; margin: 0; border: 0; background: none; color: var(--ink); font-size: 15px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line); padding: 6px; }
 .txt:hover { text-decoration-color: var(--ink); }
+.go + .txt { width: fit-content; margin: 8px auto 0; }
 #src { position: fixed; left: max(20px, env(safe-area-inset-left)); bottom: max(12px, env(safe-area-inset-bottom)); max-width: calc(100vw - 560px); margin: 0; font-size: 12px; line-height: 1.6; color: rgba(255,255,255,.84); text-shadow: 0 1px 6px rgba(5,10,30,.95); word-break: keep-all; }
 #src a { color: inherit; text-underline-offset: 2px; pointer-events: auto; }
 
@@ -147,8 +148,9 @@ body.idle .hud.soft { opacity: 0; }
 #end .pics img { width: 112px; height: 112px; object-fit: cover; border: 6px solid #fff; border-bottom-width: 20px; box-shadow: 0 4px 12px rgba(34,48,90,.28); margin: -6px; }
 #end .sum { margin: 24px 0 0; padding-top: 16px; border-top: 2px dashed var(--line); font-size: 14.5px; line-height: 1.6; color: var(--ink-2); text-align: center; word-break: keep-all; }
 #end .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-#end .btns button { flex: 1 1 150px; min-height: 48px; border-radius: 11px; border: 1.5px solid var(--line); background: none; font-size: 16px; }
-#end .btns button:hover { background: var(--paper-2); }
+#end .btns a { display: grid; place-items: center; color: inherit; text-decoration: none; }
+#end .btns button, #end .btns a { flex: 1 1 150px; min-height: 48px; border-radius: 11px; border: 1.5px solid var(--line); background: none; font-size: 16px; }
+#end .btns button:hover, #end .btns a:hover { background: var(--paper-2); }
 #end .btns .pri { background: var(--coral); border-color: var(--coral); color: #fff; } #end .btns .pri:hover { background: #e05a3d; }
 
 #msg { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); padding: 10px 18px; border-radius: 11px; background: rgba(14,22,50,.86); font-size: 15px; opacity: 0; transition: opacity .3s; pointer-events: none; max-width: 90vw; text-align: center; word-break: keep-all; }
@@ -232,6 +234,7 @@ body.ink #data, body.ink #track { color: var(--ink); text-shadow: none; } body.i
         <div class="files"><button class="txt" type="button" id="gift">선물 파일로 저장하기</button><button class="txt" type="button" id="wipe">모두 지우기</button></div>
       </details>
       <button class="go" type="submit" id="go">탑승하기</button>
+      <a class="txt how" href="plane3d.html">비행기는 어떻게 날까?</a>
     </div>
   </form>
   <p id="src">땅 사진: <a href="https://dataspace.copernicus.eu/" target="_blank" rel="noopener">Contains modified Copernicus Sentinel data 2025–2026</a>, <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>(가공) · 고도: <a href="https://registry.opendata.aws/terrain-tiles/" target="_blank" rel="noopener">Terrain Tiles</a> · 밤 불빛: <a href="https://nasa-gibs.github.io/gibs-api-docs/" target="_blank" rel="noopener">NASA GIBS</a> · 건물: <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. 실제 운항 기록이 아니라 공개된 항로 정보로 재현한 비행이에요.</p>
@@ -242,7 +245,7 @@ body.ink #data, body.ink #track { color: var(--ink); text-shadow: none; } body.i
     <p class="to" id="eTo"></p><p class="body" id="eBody"></p><p class="been" id="eBeen" hidden></p><p class="from" id="eFrom"></p>
     <div class="pics" id="ePics"></div>
     <p class="sum" id="eSum"></p>
-    <div class="btns"><button class="pri" id="again">한 번 더 타기</button><button id="sky">밤하늘 더 보기</button><button id="gift2">선물 파일로 저장</button></div>
+    <div class="btns"><button class="pri" id="again">한 번 더 타기</button><button id="sky">밤하늘 더 보기</button><button id="gift2">선물 파일로 저장</button><a class="how" href="plane3d.html">비행기는 어떻게 날까?</a></div>
   </article>
 </div>
 <div id="msg" role="alert"></div>

@@ -633,6 +633,7 @@ $('wipe').onclick = async () => {
 if (embedded) { // 선물 파일을 받은 사람에게는 담긴 내용만 보여 준다
   document.querySelectorAll('.edit').forEach((e) => e.hidden = true);
   $('gift2').hidden = true;
+  document.querySelectorAll('.how').forEach((e) => e.hidden = true); // 선물 파일은 혼자 다니므로, 옆에 있어야 열리는 설명 페이지로 가는 길을 뺀다
   $('name').readOnly = true;
   $('name').closest('label').hidden = !nameOf();
   const [y, m, d] = gift.date.split('-').map(Number);

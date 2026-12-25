@@ -1,8 +1,8 @@
 // 이 폴더를 작은 서버로 열고, 화면 없는 크롬으로 실제로 돌려 본다.
-//   node tests/check.mjs          아래 여덟 가지를 동시에 (약 1분)
+//   node tests/check.mjs          아래 아홉 가지를 동시에 (약 1분)
 //   node tests/check.mjs speed    재생 속도만 따로 (약 1분, 컴퓨터가 한가할 때)
 //   node tests/check.mjs data     첫 1분 동안 인터넷에서 받는 양만 따로 (약 1분 반)
-//   node tests/check.mjs gift     하나만 골라서 (empty, gift, places, lost, sound, phone, night, flash, speed, data)
+//   node tests/check.mjs gift     하나만 골라서 (empty, gift, places, lost, sound, phone, night, flash, plane, speed, data)
 // 앞에 PAGE=주소 를 붙이면 이 폴더 대신 인터넷에 올라간 페이지를 연다.
 // 찍은 화면은 tests/out/ 에 남는다. 크롬이 다른 곳에 있으면 앞에 CHROME=경로 를 붙인다. Node 22 이상이 필요하다.
 import fs from 'node:fs';
@@ -204,6 +204,35 @@ async function arrive(p) {
 //  시험
 // ---------------------------------------------------------------------
 const tests = {
+  // 비행기 설명 페이지: 비행 페이지에서 건너가고, 적어 둔 이름이 비행기에 나오고, 열 장이 모두 열린다
+  async plane() {
+    const p = await open(), up = async (code, ms = 15000) => {
+      for (let t = 0; t < ms; t += 200) {
+        if (await p.run(`return !!(${code})`).catch(() => false)) return true;
+        await sleep(200);
+      }
+      return false;
+    };
+    check('설명', '비행 페이지', await p.go(PAGE));
+    check('설명', '설명 페이지로 가는 길 둘', await p.run(`return [...document.querySelectorAll('.how')].filter((a) => !a.hidden && a.getAttribute('href') === 'plane3d.html').length`) === 2);
+    await p.shot('plane-link.jpg');
+    const asks = [];
+    for (const name of ['', '하늘']) {
+      await p.run(`localStorage.setItem('osaka-sky-seoul', JSON.stringify({ name: '${name}', date: '' }))`);
+      await p.send('Page.navigate', { url: new URL('plane3d.html', PAGE).href });
+      asks.push(await up('window.__plane3d && __plane3d.frames > 3') && await p.run('return JSON.stringify([__plane3d.gift.name, __plane3d.gift.date])'));
+    }
+    check('설명', '이름이 없으면 비워 두고, 적으면 그 이름이 나옴', asks[0] === '["",""]' && asks[1] === '["하늘",""]', asks.join(' → '));
+    let opened = 0;
+    for (let i = 0; i < 10; i++) {
+      await p.run(`__plane3d.goTo(${i})`);
+      if (await up(`__plane3d.ch === ${i} && __plane3d.wt[${i}] === 1`)) opened++;
+    }
+    check('설명', '열 장이 모두 열림', opened === 10, `${opened}장`);
+    await p.shot('plane.jpg');
+    check('설명', '비행 페이지로 돌아가는 길', await p.run(`return [...document.querySelectorAll('a[href="index.html"]')].length`) === 2);
+    noErrors('설명', p);
+  },
   // 아무것도 적지 않고 바로 타도 어색한 곳이 없는지
   async empty() {
     const p = await open({ width: 1200, height: 700, scale: 1 });
@@ -534,7 +563,7 @@ const tests = {
 
 // ---------------------------------------------------------------------
 const wanted = process.argv.slice(2),
-  names = wanted.length ? wanted : ['empty', 'gift', 'places', 'lost', 'sound', 'phone', 'night', 'flash'];
+  names = wanted.length ? wanted : ['empty', 'gift', 'places', 'lost', 'sound', 'phone', 'night', 'flash', 'plane'];
 try {
   const unknown = names.filter((n) => !tests[n]);
   if (unknown.length) {
