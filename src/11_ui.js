@@ -593,6 +593,7 @@ $('file').onchange = async (e) => {
         k = Math.min(1, 1200 / Math.max(b.width, b.height)),
         c = canv(Math.round(b.width * k), Math.round(b.height * k));
       c.getContext('2d').drawImage(b, 0, 0, c.width, c.height);
+      b.close();
       gift.photos.push(c.toDataURL('image/jpeg', .84));
     } catch {
       bad++;

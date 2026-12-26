@@ -45,7 +45,8 @@ function step(now, dt) {
   paperShadow(); renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera);
   if (++frames === 2) canvas.classList.add('on');
 }
-function loop(now) { requestAnimationFrame(loop); const dt = Math.min(.1, (now - last) / 1000); last = now; step(now, dt); }
+const due = pacer(last);
+function loop(now) { requestAnimationFrame(loop); if (!due(now)) return; const dt = Math.min(.1, (now - last) / 1000); last = now; step(now, dt); }
 paintLivery();
 // 글꼴은 화면을 막지 않고 뒤따라 온다. 도착하면 비행기의 이름을 그 글꼴로 다시 쓰고, 이름표와 쪽지의 폭을 다시 잰다
 const inkFonts = () => document.fonts?.load('700 40px "Gowun Batang"', gift.name + '하늘길호').then(() => document.fonts.ready).then(() => { paintLivery(); dirty = true; noteGen++; }).catch(() => {}); inkFonts(); $('webfont').addEventListener('load', inkFonts);

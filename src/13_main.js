@@ -218,6 +218,7 @@ document.addEventListener('visibilitychange', () => {
 canvas.addEventListener('webglcontextlost', (e) => {
   e.preventDefault();
   say('화면이 멈췄어요. 새로고침하면 다시 볼 수 있어요.');
+  $('msg').style.opacity = 1; // 새로고침할 때까지 지우지 않는다
 });
 season();
 paintLivery();

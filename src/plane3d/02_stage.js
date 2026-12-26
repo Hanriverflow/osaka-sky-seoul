@@ -6,7 +6,7 @@ const gift = { name: NAME, date: DATE };
 try { const g = JSON.parse(localStorage.getItem(KEY) || '{}'); if (typeof g.name === 'string' && g.name.trim()) gift.name = g.name; if (/^\d{4}-\d\d-\d\d$/.test(g.date)) gift.date = g.date; } catch { /* 저장소 사용 불가 */ }
 
 // 종이는 페이지의 배경이다. 캔버스는 투명하게 두고 비행기와 그림자만 그린다
-const canvas = $('gl');
+const canvas = $('gl'); tellLost(canvas);
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
 renderer.setClearColor(0, 0); renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
