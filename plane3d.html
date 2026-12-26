@@ -349,7 +349,7 @@ html:not(.grown) .g, html.grown .k { display: none !important; }
     </section>
     <section class="ch" data-ch="end">
       <h2><span class="k">이제 <br>날아 볼까?</span><span class="g">다시 <br>하늘로</span></h2>
-      <p class="lead"><span class="k">엔진은 공기를 뒤로, 날개는 공기를 아래로 밀어. 작은 부품들이 힘을 모아 우리를 집까지 데려다줬어.</span><span class="g">공기를 뒤로 밀어 추력을, 아래로 밀어 양력을 얻습니다. 비행기는 뉴턴의 법칙 위에서 납니다.</span></p>
+      <p class="lead"><span class="k">엔진은 공기를 뒤로, 날개는 공기를 아래로 밀어. 작은 부품들이 힘을 모아 우리를 집까지 데려다줬어.</span><span class="g">공기를 뒤로 밀어 추력을, 아래로 밀어 양력을 얻습니다. 비행기는 뉴턴의 법칙 위에서 납니다. 양력 계수와 양항비, 비행 속도는 공개된 제원으로 계산한 어림값입니다.</span></p>
       <p class="say" id="end-say" aria-live="polite"></p>
     </section>
   </div>
@@ -381,8 +381,8 @@ html:not(.grown) .g, html.grown .k { display: none !important; }
     <dl class="nums">
       <div><dt><span class="k">엔진 하나의 힘</span><span class="g">엔진 1기 추력</span></dt><dd id="engine-thrust"></dd></div>
       <div><dt><span class="k">팬이 도는 빠르기</span><span class="g">팬 회전수</span></dt><dd id="engine-rps"></dd></div>
-      <div><dt><span class="k">삼키는 공기</span><span class="g">흡입 공기</span></dt><dd id="engine-air"></dd></div>
-      <div class="g"><dt>팬 배기 속도</dt><dd id="engine-v"></dd></div>
+      <div><dt><span class="k">삼키는 공기</span><span class="g">흡입 공기(추정)</span></dt><dd id="engine-air"></dd></div>
+      <div class="g"><dt>팬 배기 속도(추정)</dt><dd id="engine-v"></dd></div>
     </dl>
     <div class="row sub share"><span class="cold"><span class="k">팬이 민 찬 바람</span><span class="g">팬(바이패스)</span></span><span class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="엔진이 미는 힘" data-g="엔진 추력"><i id="engine-bar"></i></span><span class="hot"><span class="k">뜨거운 바람</span><span class="g">코어 배기</span></span></div>
   </div>
@@ -614,12 +614,12 @@ const PARTS = [
   { id: 'antenna', name: '안테나', n: 5, does: '땅에 있는 관제탑이나 하늘의 위성과 이야기해.' },
 ];
 
-// 부품표의 어른용 이름과 설명. 이름표와 쪽지는 PARTS 를 읽으므로 여기서 바꿔 두면 된다
+// 부품표의 어른용 이름과 설명. 자료와 대조한 내용이다 (README 의 '어른용 설명의 근거'). 이름표와 쪽지는 PARTS 를 읽으므로 여기서 바꿔 두면 된다
 if (GROWN) for (const [id, name, does] of [
   ['fuselage', '동체', '승객과 화물을 싣는 원통형 압력 용기입니다. 순항 고도에서 안팎의 기압 차를 견딥니다.'],
-  ['cockpit', '조종실 창', '여러 겹의 유리로 만들어 압력과 새의 충돌을 견디고, 전기로 데워 얼음과 김을 막습니다.'],
+  ['cockpit', '조종실 창', '유리와 수지를 여러 겹 붙여 압력과 새의 충돌을 견딥니다. 전기로 데워 앞 창의 얼음과 옆 창의 김을 막습니다.'],
   ['belly', '벨리 페어링', '날개와 동체가 만나는 곳의 흐름을 정리해 항력을 줄입니다. 주 착륙장치도 이 부근에 접혀 들어갑니다.'],
-  ['wing', '주날개', '공기를 아래로 꺾어 보내고 그 반작용으로 양력을 얻습니다. 안쪽은 연료 탱크로 씁니다.'],
+  ['wing', '주날개', '공기를 아래로 꺾어 보내고 그 반작용으로 양력을 얻습니다. 날개 속은 연료 탱크로도 씁니다.'],
   ['sharklet', '샤크렛', '날개 끝 소용돌이를 약하게 만들어 유도 항력과 연료 소모를 줄입니다.'],
   ['slat', '슬랫', '앞전을 앞으로 내밀어 더 큰 받음각까지 흐름이 떨어지지 않게 합니다.'],
   ['flap', '플랩', '날개의 휨과 넓이를 키워, 이착륙 때 낮은 속도에서도 필요한 양력을 냅니다.'],
@@ -636,7 +636,7 @@ if (GROWN) for (const [id, name, does] of [
   ['elevator', '승강타', '꼬리에 걸리는 힘을 바꿔 기수를 올리거나 내립니다(피치).'],
   ['nosegear', '앞 착륙장치', '지상에서 방향을 바꿀 때 씁니다. 이륙 뒤 앞쪽으로 접힙니다.'],
   ['maingear', '주 착륙장치', '착륙 충격과 무게 대부분을 받습니다. 브레이크도 여기에 있습니다.'],
-  ['antenna', '안테나', '관제 교신, 항법, 위성 통신에 씁니다.'],
+  ['antenna', '안테나', '관제 교신과 항법에 씁니다. 위성 통신 안테나를 단 기체도 있습니다.'],
 ]) Object.assign(PARTS.find(q => q.id === id), { name, does });
 
 // ---------------------------------------------------------------------
@@ -1576,7 +1576,7 @@ SCENES.engine = (() => {
     oT.textContent = tell(`${t}톤`, `${(e.thrust / 1000).toFixed(0)}kN`); oR.textContent = tell(`1초에 ${rps}바퀴`, `${Math.round(e.rpm1 / 10) * 10}rpm`); oA.textContent = tell(`1초에 약 ${Math.round(e.mdot / 10 - 1e-6) * 10}kg`, `약 ${Math.round(e.mdot / 10 - 1e-6) * 10}kg/s`);   // 어림값이라 딱 가운데면 내려 적는다
     power(e.thrust / ENGINE.thrust); input.setAttribute('aria-valuetext', tell(`미는 힘 ${t}톤, 팬은 1초에 ${rps}바퀴`, `추력 ${(e.thrust / 1000).toFixed(0)}킬로뉴턴, 팬은 1초에 ${rps}바퀴`));
     fV(`약 ${Math.round(e.vFan / 10) * 10}m/s`); say(m || `0:${rps}`, [tell(`살살 돌 때도 팬은 1초에 ${rps}바퀴나 돌아.`, `저출력에서도 팬은 1초에 ${rps}바퀴 돕니다.`), tell(`공기 알갱이 ${COUNT[BPR + 1]} 개 가운데 ${COUNT[BPR]} 개는 바깥 길로 가. 불 속으로는 한 개만 가.`, `바이패스비 ${BPR}:1. 들어온 공기의 ${BPR + 1}분의 ${BPR}는 연소실을 거치지 않고 바깥 통로로 나갑니다.`),
-      tell(`미는 힘 열 가운데 ${PART[Math.round(e.share * 10)]} 팬이 민 찬 바람이야. 뜨거운 불은 팬을 돌리는 일을 해.`, `추력의 약 ${Math.round(e.share * 100)}%는 팬이 만듭니다. 연소 가스는 주로 터빈을 돌려 팬을 구동합니다.`), tell(`끝까지 밀었어! 엔진 하나가 ${t}톤, 코끼리 ${COUNT[Math.round(t / ELEPHANT)]} 마리를 들 만큼 세게 밀어.`, `최대 이륙 추력입니다. 엔진 하나가 ${(e.thrust / 1000).toFixed(0)}kN, 약 ${t}톤의 힘을 냅니다.`)][m]);
+      tell(`미는 힘 열 가운데 ${PART[Math.round(e.share * 10)]} 팬이 민 찬 바람이야. 뜨거운 불은 팬을 돌리는 일을 해.`, `어림하면 추력의 ${Math.round(e.share * 100)}%를 팬이 만듭니다. 연소 가스는 주로 터빈을 돌려 팬과 압축기를 구동합니다.`), tell(`끝까지 밀었어! 엔진 하나가 ${t}톤, 코끼리 ${COUNT[Math.round(t / ELEPHANT)]} 마리를 들 만큼 세게 밀어.`, `최대 이륙 추력입니다. 엔진 하나가 ${(e.thrust / 1000).toFixed(0)}kN, 약 ${t}톤의 힘을 냅니다.`)][m]);
   }
   const read = () => { const lev = +input.value; if (lev !== shown) show(lev); return E; };   // 레버를 읽는다. 바뀌었을 때만 다시 셈하고 조작판의 글을 고친다
   read();
@@ -1768,8 +1768,8 @@ SCENES.inside = (() => {
     { shot: { az: -60, el: 9, d: 12, x: -.6, up: .25, z: ST(3.7) }, phone: { d: 9.5, z: ST(3.1), box: [.3, .3] }, say: tell('조종사 두 분이 나란히 앉는 곳이야. 화면을 보면 높이와 빠르기, 가는 길을 다 알 수 있어.', '기장과 부기장이 앉는 조종실입니다. 화면에 자세, 고도, 속도, 항로가 나오고 바깥쪽 손으로 사이드스틱을 잡습니다.') },
     { shot: { az: -114, el: 6, d: 17, x: -.4, up: .35, z: ST(13.2) }, phone: { d: 12.5, z: ST(12.4), box: [.3, .3] }, say: tell(`한 줄에 여섯 명씩 서른 줄, ${ROWS * 6}명이 타! 높은 하늘은 공기가 땅의 ${thin}분의 1도 안 돼서, 안에 꼭꼭 채워 둬.`, `6석 ${ROWS}열, ${ROWS * 6}석 배치입니다. 순항 고도의 기압은 지상의 ${Math.round(AIR * 100)}% 정도라 객실을 여압합니다.`) },
     { shot: { az: -108, el: 6, d: 14, x: -1, up: -.6, z: ST(9) }, phone: { d: 9.6, box: [.28, .28] }, say: tell('우리 발밑은 짐칸이야. 여행 가방도 여기 차곡차곡 누워서 같이 날아왔어.', '객실 바닥 아래는 화물칸입니다. 위탁 수하물과 화물을 무게 균형에 맞춰 앞뒤로 나눠 싣습니다.') },
-    { shot: { az: -128, el: 38, d: 27, x: -7, up: -.8, z: ST(15.8) }, phone: { d: 19, box: [.3, .3] }, say: tell('날개 속은 커다란 기름통! 배 속의 통까지 다 채우면 욕조 100개가 넘는 기름이 들어가.', '날개 구조 자체가 연료 탱크입니다. 중앙 탱크까지 2만 리터가 넘게 들어가고, 연료 무게는 비행 중 날개가 위로 휘는 힘을 덜어 줍니다.') },
-    { shot: { az: -104, el: 11, d: 12, x: -.4, up: 1.05, z: ST(36) }, phone: { d: 8, box: [.28, .28] }, say: tell('꼬리 끝에 작은 엔진이 하나 더 있어! 땅에 서 있을 때 전기와 시원한 바람을 만들어 줘.', '보조 동력 장치(APU)입니다. 주 엔진이 꺼져 있을 때 전기와 압축 공기를 공급하고, 엔진 시동에도 쓰입니다.') },
+    { shot: { az: -128, el: 38, d: 27, x: -7, up: -.8, z: ST(15.8) }, phone: { d: 19, box: [.3, .3] }, say: tell('날개 속은 커다란 기름통! 배 속의 통까지 다 채우면 욕조 100개가 넘는 기름이 들어가.', '날개 구조 자체가 연료 탱크입니다. 중앙 탱크까지 약 2만 3,700리터가 들어갑니다. 날개 속 연료의 무게는 비행 중 날개가 위로 휘는 힘을 덜어 줍니다.') },
+    { shot: { az: -104, el: 11, d: 12, x: -.4, up: 1.05, z: ST(36) }, phone: { d: 8, box: [.28, .28] }, say: tell('꼬리 끝에 작은 엔진이 하나 더 있어! 땅에 서 있을 때 전기와 시원한 바람을 만들어 줘.', '보조 동력 장치(APU)입니다. 주 엔진이 꺼져 있을 때 전기와 압축 공기를 공급하고, 엔진 시동을 돕습니다. 비행 중에는 예비 전원이 됩니다.') },
   ];
   // 이름표: 가리키는 자리와 핀이 뻗는 쪽(m). s = 언제 나오는지 (−1 은 통째로 볼 때, 나머지는 그곳에 다가갔을 때). go 가 있으면 화면에서 눌러도 그곳으로 간다
   const tag = (s, text, at, d, go, phone = true) => ({ s, n: note(text), at: V(...at), d: V(...d), go, phone, w: 0, p: V(), q: V() }), wingP = inWing(8, .4, .7);
@@ -1901,7 +1901,7 @@ SCENES.turn = (() => {
      TIGHT = 70;   // TIGHT: 갈 길은 실제보다 이만큼 급하게 휘어 그린다 (진짜 원은 몇 km 라서 그대로 그리면 곧은 선으로 보인다)
   const OZ = ST(17.2), TOP = A320.fusH / 2 + .25, LIFT = 10, NOSE = fusAt(0)[1], NP = 36, AXIS = '#8f96ad';   // 세 축이 만나는 곳(무게 중심 어림. 네 가지 힘 장면에서 양력이 서는 자리), 화살표가 서는 등, 반듯할 때 화살표의 길이(m. 보기 좋게 정한 것), 코끝의 높이, 갈 길을 잇는 선분의 수
   const pad = $('turn-pad'), knob = $('turn-knob'), ped = $('turn-rud'), outB = $('turn-bank'), outR = $('turn-rad'), boxR = $('turn-rad-box'), say = sayer('turn-say');
-  const SAY = { start: tell('조종간을 옆으로 밀어 봐. 비행기는 자동차처럼 바퀴를 꺾어서 돌지 않아.', '사이드스틱을 옆으로 움직여 보세요. 비행기는 기체를 기울여 선회합니다.'), roll: tell('갸우뚱! 한쪽 에일러론은 올라가고 반대쪽은 내려가.', '좌우 에일러론이 반대로 움직여 양력에 차이가 생기고 기체가 기웁니다(롤).'), max: tell(`여객기는 ${LIM}도쯤까지만 기울여. 시속 ${Math.round(SPEED * .36) * 10}km면 원 가운데까지 ${far(LIM)}km나 되는 큰 원을 그려.`, `여객기의 선회 기울기는 보통 ${LIM}° 안팎입니다. 250노트에서 선회 반지름은 약 ${far(LIM)}km, 승객이 느끼는 무게는 평소의 ${(1 / Math.cos(LIM * D2R)).toFixed(1)}배입니다.`),
+  const SAY = { start: tell('조종간을 옆으로 밀어 봐. 비행기는 자동차처럼 바퀴를 꺾어서 돌지 않아.', '사이드스틱을 옆으로 움직여 보세요. 비행기는 기체를 기울여 선회합니다.'), roll: tell('갸우뚱! 한쪽 에일러론은 올라가고 반대쪽은 내려가.', '좌우 에일러론이 반대로 움직여 양력에 차이가 생기고 기체가 기웁니다(롤).'), max: tell(`여객기는 ${LIM}도쯤까지만 기울여. 시속 ${Math.round(SPEED * .36) * 10}km면 원 가운데까지 ${far(LIM)}km나 되는 큰 원을 그려.`, `여객기는 보통 ${LIM}° 안팎까지만 기울여 선회합니다. 250노트에서 선회 반지름은 약 ${far(LIM)}km, 승객이 느끼는 무게는 평소의 ${(1 / Math.cos(LIM * D2R)).toFixed(1)}배입니다.`),
     held: tell('손을 놓아도 기운 채로 있어. 기울어진 날개가 비행기를 옆으로 끌어서 크게 돌아.', '스틱을 놓아도 기울기가 유지됩니다. 기울어진 양력의 수평 성분이 비행기를 선회시킵니다.'), level: tell('다시 반듯해졌어. 옆으로 끄는 힘이 사라져서 이제 똑바로 가.', '수평으로 돌아왔습니다. 양력의 수평 성분이 사라져 직진합니다.'), pull: tell('끄덕! 승강키가 올라가면 꼬리가 눌려서 코가 들려.', '승강타가 올라가면 꼬리가 아래로 눌려 기수가 들립니다(피치).'), push: tell('밀면 승강키가 내려가서 꼬리가 들리고 코가 숙여져.', '스틱을 밀면 승강타가 내려가 꼬리가 들리고 기수가 내려갑니다.'), pedal: tell('도리도리! 방향키는 코만 살짝 돌려. 운전대가 아니야.', '방향타는 기수를 좌우로 돌립니다(요). 선회를 이끄는 것은 방향타가 아니라 기울기입니다.') };
 
   // 조종간: 끌거나 화살표 키를 누르고 있는 동안만 기운다. 놓으면 가운데로 돌아온다. x 오른쪽 = 오른쪽으로 기울이기, y 아래 = 당기기 (진짜 조종간과 같다)

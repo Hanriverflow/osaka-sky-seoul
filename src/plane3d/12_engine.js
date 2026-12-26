@@ -114,7 +114,7 @@ SCENES.engine = (() => {
     oT.textContent = tell(`${t}톤`, `${(e.thrust / 1000).toFixed(0)}kN`); oR.textContent = tell(`1초에 ${rps}바퀴`, `${Math.round(e.rpm1 / 10) * 10}rpm`); oA.textContent = tell(`1초에 약 ${Math.round(e.mdot / 10 - 1e-6) * 10}kg`, `약 ${Math.round(e.mdot / 10 - 1e-6) * 10}kg/s`);   // 어림값이라 딱 가운데면 내려 적는다
     power(e.thrust / ENGINE.thrust); input.setAttribute('aria-valuetext', tell(`미는 힘 ${t}톤, 팬은 1초에 ${rps}바퀴`, `추력 ${(e.thrust / 1000).toFixed(0)}킬로뉴턴, 팬은 1초에 ${rps}바퀴`));
     fV(`약 ${Math.round(e.vFan / 10) * 10}m/s`); say(m || `0:${rps}`, [tell(`살살 돌 때도 팬은 1초에 ${rps}바퀴나 돌아.`, `저출력에서도 팬은 1초에 ${rps}바퀴 돕니다.`), tell(`공기 알갱이 ${COUNT[BPR + 1]} 개 가운데 ${COUNT[BPR]} 개는 바깥 길로 가. 불 속으로는 한 개만 가.`, `바이패스비 ${BPR}:1. 들어온 공기의 ${BPR + 1}분의 ${BPR}는 연소실을 거치지 않고 바깥 통로로 나갑니다.`),
-      tell(`미는 힘 열 가운데 ${PART[Math.round(e.share * 10)]} 팬이 민 찬 바람이야. 뜨거운 불은 팬을 돌리는 일을 해.`, `추력의 약 ${Math.round(e.share * 100)}%는 팬이 만듭니다. 연소 가스는 주로 터빈을 돌려 팬을 구동합니다.`), tell(`끝까지 밀었어! 엔진 하나가 ${t}톤, 코끼리 ${COUNT[Math.round(t / ELEPHANT)]} 마리를 들 만큼 세게 밀어.`, `최대 이륙 추력입니다. 엔진 하나가 ${(e.thrust / 1000).toFixed(0)}kN, 약 ${t}톤의 힘을 냅니다.`)][m]);
+      tell(`미는 힘 열 가운데 ${PART[Math.round(e.share * 10)]} 팬이 민 찬 바람이야. 뜨거운 불은 팬을 돌리는 일을 해.`, `어림하면 추력의 ${Math.round(e.share * 100)}%를 팬이 만듭니다. 연소 가스는 주로 터빈을 돌려 팬과 압축기를 구동합니다.`), tell(`끝까지 밀었어! 엔진 하나가 ${t}톤, 코끼리 ${COUNT[Math.round(t / ELEPHANT)]} 마리를 들 만큼 세게 밀어.`, `최대 이륙 추력입니다. 엔진 하나가 ${(e.thrust / 1000).toFixed(0)}kN, 약 ${t}톤의 힘을 냅니다.`)][m]);
   }
   const read = () => { const lev = +input.value; if (lev !== shown) show(lev); return E; };   // 레버를 읽는다. 바뀌었을 때만 다시 셈하고 조작판의 글을 고친다
   read();
