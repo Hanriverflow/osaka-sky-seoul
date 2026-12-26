@@ -52,6 +52,9 @@ SCENES.inside = (() => {
   const seatG = soft([[-.22, .32], [-.24, .42], [.13, .41], [.25, 1.1], [.32, 1.1], [.24, .34]], .43), headG = soft([[.17, .88], [.2, 1.1], [.24, 1.13], [.22, .88]], .34, .02), armG = soft([[-.16, .6], [-.16, .63], [.18, .63], [.18, .6]], .05, .012), legG = new THREE.BoxGeometry(.05, .3, .36);
   const ROWS = 30, SEAT = [.5, .96, 1.42], rows = Array.from({ length: ROWS }, (_, i) => 6.8 + i * .72), each = L => rows.flatMap(st => [1, -1].flatMap(s => L.map(x => [s * x, FLOOR, st])));
   many(seatG, navy, each(SEAT)); many(headG, coral, each(SEAT)); many(armG, grey, each([.27, .73, 1.19, 1.65])); many(legG, dark, each([.62, 1.3]).map(([x, y, st]) => [x, y + .16, st]));
+  // 승객: 의자마다 한 사람씩. '의자' 이름표가 가리키는 자리(EMPTY 번째 줄의 왼쪽 셋)는 의자가 보이게 비워 둔다
+  const EMPTY = 8; let aboard = 0;
+  { const r = rng(77), all = PASSENGERS.reduce((n, o) => n + o.share, 0), puts = PASSENGERS.map(() => []); rows.forEach((st, i) => { for (const s of [1, -1]) for (const x of SEAT) { if (i === EMPTY && s < 0) continue; let q = r() * all, k = 0; while ((q -= PASSENGERS[k].share) > 0) k++; puts[k].push([s * x, FLOOR, st + .03, 1, null, (r() - .5) * .11]); aboard++; } }); PASSENGERS.forEach((o, k) => many(PEOPLE.person(o), PEOPLE.mat, puts[k])); }
   // 머리 위 선반: 먼 쪽(오른쪽)만 그린다. 가까운 쪽은 겉면과 함께 열려 있다
   { const m = add(new THREE.ExtrudeGeometry(new THREE.Shape([[.98, 1.24], [1.04, 1.1], [1.52, 1.12], [1.18, 1.58], [1, 1.52]].map(q => V2(...q))), { depth: 22, bevelEnabled: false }), std('#f6f2e9', { emissive: '#fff', emissiveIntensity: .1 })); m.position.z = ST(6.2); }
   many(new THREE.BoxGeometry(.05, .3, .018), std('#9aa0ac'), Array.from({ length: 21 }, (_, i) => [.99, 1.38, 7.2 + i]));
@@ -60,6 +63,8 @@ SCENES.inside = (() => {
 
   // ── 조종실: 두 자리, 화면 여섯이 달린 앞판, 가운데 받침, 바깥쪽 옆의 조종간
   many(seatG, std('#7d7468'), [[-.56, FLOOR, 3.2, 1.12], [.56, FLOOR, 3.2, 1.12]]); many(headG, std('#c9bfae'), [[-.56, FLOOR, 3.2, 1.12], [.56, FLOOR, 3.2, 1.12]]); many(armG, dark, [-.86, -.26, .26, .86].map(x => [x, FLOOR, 3.2, 1.12]));
+  // 기장은 왼손을, 부기장은 오른손을 바깥쪽 조종간에 얹는다. 손의 자리는 저마다의 발밑에서 잰 거리다
+  for (const [who, s] of [['captain', -1], ['mate', 1]]) { const lap = [-s * .1, .62, -.3], stick = [s * .49, .585, -.41], m = add(PEOPLE.person({ ...PEOPLE.CAST[who], seat: .475, lean: .13, hands: s < 0 ? [stick, lap] : [lap, stick] }), PEOPLE.mat); m.position.set(s * .56, FLOOR, ST(3.27)); }
   const desk = std('#59616f'); box(2, .44, .12, 0, .02, 2.14, desk, -.2); box(2.02, .06, .42, 0, .27, 2.22, dark); box(.4, .5, .95, 0, FLOOR + .25, 2.72, desk); for (const x of [-1, 1]) { box(.2, .34, .7, x * 1.05, FLOOR + .2, 3, desk); box(.045, .2, .045, x * 1.05, FLOOR + .46, 2.84, dark, -.15); } for (const x of [-.07, .07]) box(.05, .16, .05, x, FLOOR + .57, 2.78, coral, .3);
   { const c = canv(768, 128), g = c.getContext('2d'); for (let i = 0; i < 6; i++) { g.save(); g.translate(i * 128, 0); g.beginPath(); g.rect(4, 4, 120, 120); g.clip(); if (i === 0 || i === 5) { g.fillStyle = '#5ab4ec'; g.fillRect(0, 0, 128, 66); g.fillStyle = '#b9763c'; g.fillRect(0, 66, 128, 62); g.strokeStyle = '#fff'; g.lineWidth = 5; g.beginPath(); g.moveTo(30, 66); g.lineTo(98, 66); g.stroke(); } else { g.fillStyle = '#12213d'; g.fillRect(0, 0, 128, 128); g.lineWidth = 5; g.strokeStyle = ['#7fe3b0', '#8fd0ff', '#ffd28a', '#7fe3b0'][i - 1]; g.beginPath(); if (i === 1 || i === 4) { g.arc(64, 104, 70, Math.PI * 1.15, Math.PI * 1.85); g.moveTo(64, 104); g.lineTo(76, 28); } else for (const x of [38, 90]) { g.moveTo(x + 22, 60); g.arc(x, 60, 22, 0, 4.4); } g.stroke(); } g.restore(); }
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; const m = add(new THREE.PlaneGeometry(1.86, .31), new THREE.MeshBasicMaterial({ map: t })); m.position.set(0, .03, ST(2.14) + .066); m.rotation.x = -.2; }
@@ -88,7 +93,7 @@ SCENES.inside = (() => {
   // ── 볼 곳. shot·phone·side 는 CH 의 것과 같은 꼴이다
   const AIR = isa(cruise().h).p / isa(0).p, thin = Math.floor(1 / AIR);   // 날아갈 때 바깥 공기의 압력은 땅의 thin 분의 1 이 안 된다
   const SPOTS = [
-    { shot: { az: -60, el: 9, d: 12, x: -.6, up: .25, z: ST(3.7) }, phone: { d: 9.5, z: ST(3.1), box: [.3, .3] }, say: tell('조종사 두 분이 나란히 앉는 곳이야. 화면을 보면 높이와 빠르기, 가는 길을 다 알 수 있어.', '기장과 부기장이 앉는 조종실입니다. 화면에 자세, 고도, 속도, 항로가 나오고 바깥쪽 손으로 사이드스틱을 잡습니다.') },
+    { shot: { az: -104, el: 7, d: 12, x: -.6, up: .25, z: ST(3) }, phone: { d: 9.5, z: ST(3.3), box: [.3, .3] }, say: tell('조종사 두 분이 나란히 앉아. 앞에 있는 화면을 보면 높이와 빠르기, 가는 길을 다 알 수 있어.', '왼쪽 자리가 기장, 오른쪽 자리가 부기장입니다. 앞 계기판에 자세, 고도, 속도, 항로가 나오고 바깥쪽 손으로 사이드스틱을 잡습니다.') },
     { shot: { az: -114, el: 6, d: 17, x: -.4, up: .35, z: ST(13.2) }, phone: { d: 12.5, z: ST(12.4), box: [.3, .3] }, say: tell(`한 줄에 여섯 명씩 서른 줄, ${ROWS * 6}명이 타! 높은 하늘은 공기가 땅의 ${thin}분의 1도 안 돼서, 안에 꼭꼭 채워 둬.`, `6석 ${ROWS}열, ${ROWS * 6}석 배치입니다. 순항 고도의 기압은 지상의 ${Math.round(AIR * 100)}% 정도라 객실을 여압합니다.`) },
     { shot: { az: -108, el: 6, d: 14, x: -1, up: -.6, z: ST(9) }, phone: { d: 9.6, box: [.28, .28] }, say: tell('우리 발밑은 짐칸이야. 여행 가방도 여기 차곡차곡 누워서 같이 날아왔어.', '객실 바닥 아래는 화물칸입니다. 위탁 수하물과 화물을 무게 균형에 맞춰 앞뒤로 나눠 싣습니다.') },
     { shot: { az: -128, el: 38, d: 27, x: -7, up: -.8, z: ST(15.8) }, phone: { d: 19, box: [.3, .3] }, say: tell('날개 속은 커다란 기름통! 배 속의 통까지 다 채우면 욕조 100개가 넘는 기름이 들어가.', '날개 구조 자체가 연료 탱크입니다. 중앙 탱크까지 약 2만 3,700리터가 들어갑니다. 날개 속 연료의 무게는 비행 중 날개가 위로 휘는 힘을 덜어 줍니다.') },
@@ -98,7 +103,7 @@ SCENES.inside = (() => {
   const tag = (s, text, at, d, go, phone = true) => ({ s, n: note(text), at: V(...at), d: V(...d), go, phone, w: 0, p: V(), q: V() }), wingP = inWing(8, .4, .7);
   const TAGS = [
     tag(-1, '조종실', on(3.95, .9, 0), [0, 3.4, -2.4], 0), tag(-1, '객실', on(15.6, 1.2, 0), [0, 3.6, 0], 1), tag(-1, tell('짐칸', '화물칸'), on(9, -1.2, 0), [-2, -3.4, 0], 2), tag(-1, tell('기름통', '연료 탱크'), wingP, [-1.2, -3.4, 1], 3), tag(-1, tell('꼬리 엔진', 'APU'), on(36.3, 1.05, 0), [-1, -2.8, 2], 4),
-    tag(0, tell('조종사 자리', '조종석'), [-.7, .35, ST(3.42)], [0, .2, 1.5]), tag(0, tell('화면', '계기 화면'), [-.75, .06, ST(2.2)], [-.2, -1.15, -.5]), tag(0, tell('조종간', '사이드스틱'), [-1.05, .02, ST(2.84)], [-.2, -1.3, .5]),
+    tag(0, '기장', [-.78, .42, ST(3.3)], [0, .25, 1.5]), tag(0, '부기장', [.5, .7, ST(3.24)], [0, 1.15, -.5]), tag(0, tell('조종간', '사이드스틱'), [-1.05, .02, ST(2.84)], [-.2, -1.3, .5]),
     tag(1, '머리 위 선반', [1.04, 1.12, ST(12.2)], [0, 1.7, 0]), tag(1, tell('의자', '좌석'), [-1.42, -.03, ST(12.55)], [-1, -1.9, -1]), tag(1, '창', [1.86, .72, ST(A320.exits[1].st + A320.winPitch * 2)], [0, 2, 0], undefined, false),
     tag(2, tell('여행 가방', '수하물'), [-1.2, -.95, ST(9.8)], [0, -1.5, 1]), tag(2, '객실', on(9.7, 1.1, 0), [0, 1.4, 0]),
     tag(3, tell('기름', '연료'), inWing(6.2, .42, .62), [0, 2.6, 0]), tag(3, tell('갈비뼈', '리브'), inWing(X0 + (X1 - X0) * 8 / 11, .5, .9), [0, 2.2, 1]),
@@ -118,7 +123,7 @@ SCENES.inside = (() => {
       let n = 0; for (const t of TAGS) { t.w = ease(t.w, t.s === cur && (t.phone || !nar) ? 1 : 0); const a = k * t.w; decoP.localToWorld(t.p.copy(t.at)); t.q.copy(t.p).addScaledVector(t.d, nar && t.s < 0 ? .8 : 1); t.n.at(t.q, a); if (a > .02) { pins.seg(n, t.p.x, t.p.y, t.p.z, t.q.x, t.q.y, t.q.z); t.p.toArray(dots.pos, n++ * 3); } } pins.done(n); pins.show(k); dots.done(n); dots.show(k);
       if (!w) { cw = 0; for (const t of TAGS) t.w = 0; }
     },
-    // spot: 지금 보는 곳 (−1 = 통째로) / open: 기수에서 열린 데까지(m) / seats: 의자의 수 / out: 바깥 공기의 압력 ÷ 땅의 압력
-    get state() { return { spot: cur, open: open.value, shown: I.visible, seats: ROWS * 6, out: AIR }; },
+    // spot: 지금 보는 곳 (−1 = 통째로) / open: 기수에서 열린 데까지(m) / seats: 의자의 수 / aboard: 앉아 있는 승객의 수 / out: 바깥 공기의 압력 ÷ 땅의 압력
+    get state() { return { spot: cur, open: open.value, shown: I.visible, seats: ROWS * 6, aboard, out: AIR }; },
   };
 })();

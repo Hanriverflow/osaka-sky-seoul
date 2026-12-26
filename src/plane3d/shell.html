@@ -205,6 +205,7 @@ input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border-radius: 
 
 /* 장면: 몸통 속 */
 /* 가까이 다가가면 비행기가 글 밑까지 온다. 글이 있는 쪽에 가장자리가 흐린 종이를 덮어서 글이 읽히게 한다 */
+.ctl.beside > :not(.seg) { display: none; }   /* 엔진 옆에 서 볼 때는 엔진이 꺼져 있으니 레버와 숫자를 치운다 */
 #veil { position: fixed; inset: 0 auto 0 0; width: 52vw; pointer-events: none; opacity: 0; transition: opacity .5s; background: linear-gradient(90deg, #faf5ea 66%, rgba(250,245,234,.86) 78%, rgba(250,245,234,0)); }
 #veil.on { opacity: 1; }
 @media (max-aspect-ratio: 1/1) and (max-width: 1100px), (max-width: 759.98px) and (min-height: 480px) {
@@ -381,6 +382,7 @@ html:not(.grown) .g, html.grown .k { display: none !important; }
       <div class="g"><dt>팬 배기 속도(추정)</dt><dd id="engine-v"></dd></div>
     </dl>
     <div class="row sub share"><span class="cold"><span class="k">팬이 민 찬 바람</span><span class="g">팬(바이패스)</span></span><span class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="엔진이 미는 힘" data-g="엔진 추력"><i id="engine-bar"></i></span><span class="hot"><span class="k">뜨거운 바람</span><span class="g">코어 배기</span></span></div>
+    <div class="seg"><button type="button" id="engine-beside"><span class="k">옆에 서 보기</span><span class="g">크기 견주기</span></button></div>
   </div>
   <div class="ctl" data-ch="turn">
     <div class="turn-box">

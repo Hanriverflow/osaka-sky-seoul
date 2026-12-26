@@ -116,13 +116,24 @@ SCENES.engine = (() => {
     fV(`약 ${Math.round(e.vFan / 10) * 10}m/s`); say(m || `0:${rps}`, [tell(`살살 돌 때도 팬은 1초에 ${rps}바퀴나 돌아.`, `저출력에서도 팬은 1초에 ${rps}바퀴 돕니다.`), tell(`공기 알갱이 ${COUNT[BPR + 1]} 개 가운데 ${COUNT[BPR]} 개는 바깥 길로 가. 불 속으로는 한 개만 가.`, `바이패스비 ${BPR}:1. 들어온 공기의 ${BPR + 1}분의 ${BPR}는 연소실을 거치지 않고 바깥 통로로 나갑니다.`),
       tell(`미는 힘 열 가운데 ${PART[Math.round(e.share * 10)]} 팬이 민 찬 바람이야. 뜨거운 불은 팬을 돌리는 일을 해.`, `어림하면 추력의 ${Math.round(e.share * 100)}%를 팬이 만듭니다. 연소 가스는 주로 터빈을 돌려 팬과 압축기를 구동합니다.`), tell(`끝까지 밀었어! 엔진 하나가 ${t}톤, 코끼리 ${COUNT[Math.round(t / ELEPHANT)]} 마리를 들 만큼 세게 밀어.`, `최대 이륙 추력입니다. 엔진 하나가 ${(e.thrust / 1000).toFixed(0)}kN, 약 ${t}톤의 힘을 냅니다.`)][m]);
   }
+  // ── 옆에 서 보기: 엔진이 얼마나 큰지 일곱 살 아이와 견준다. 도는 엔진 앞에 사람을 세우지 않으려고, 엔진을 끄고 덮개를 닫아 비행기를 땅에 세운 다음에 아이가 나온다
+  const kidH = PEOPLE.CAST.kid.H, tall = 2 * Math.max(...NAC.cowl.map(p => p[0])), ground = -A320.axisUp, axis = eng.position.y - ground, standY = PAPER_Y + A320.axisUp, ENGX = eng.position.x, ENGZ = eng.position.z;   // tall: 덮개의 높이 / axis: 땅에서 엔진 축까지
+  const kidG = new THREE.Group(), kidM = new THREE.Mesh(PEOPLE.person(PEOPLE.CAST.kid), PEOPLE.mat); kidG.position.set(ENGX - 2.75, ground, ENGZ + .9); kidG.visible = false; kidM.rotation.y = .55; kidM.castShadow = kidM.receiveShadow = true; kidG.add(kidM); decoP.add(kidG);   // 다른 덧그림과 달리 종이에 그림자를 드리운다
+  const rule = inkLines(6, INK, 1.4, null, decoP), KID_AT = V(ENGX - 3.2, ground + kidH, ENGZ + 1.3), ENG_AT = V(ENGX - 1.62, ground + axis + tall / 2, ENGZ + 1.1), nKid = note(tell('일곱 살, 120cm', '키 120cm 어린이')), nTall = note(tell(`엔진 약 ${tall.toFixed(1)}m`, `엔진 덮개 약 ${tall.toFixed(1)}m`));
+  { let n = 0; for (const [p, h] of [[KID_AT, kidH], [ENG_AT, tall]]) { rule.seg(n++, p.x, p.y - h, p.z, p.x, p.y, p.z); for (const y of [p.y - h, p.y]) rule.seg(n++, p.x - .09, y, p.z + .09, p.x + .09, y, p.z - .09); } rule.done(n); }
+  const BESIDE = { shot: { az: -138, el: 7, d: 15, x: ENGX - .35, up: standY - 2, z: ENGZ + .1 }, phone: { d: 12, x: ENGX - 1.25, z: ENGZ + .8, up: standY - 2.35, box: [.25, .25] } }, btn = $('engine-beside'), panel = btn.closest('.ctl'), veil = $('veil'); let beside = false, near = 0, veiled = false;
+  function stand(v) { if (v === beside) return; beside = v; panel.classList.toggle('beside', v); btn.textContent = v ? tell('엔진 속 보기', '단면 보기') : tell('옆에 서 보기', '크기 견주기'); if (v) say('beside', tell('지금은 엔진을 껐어. 엔진의 키는 일곱 살 친구 둘을 쌓은 것보다 커!', `엔진을 끈 상태입니다. 덮개의 높이는 키 120cm 어린이의 약 ${(tall / kidH).toFixed(1)}배입니다.`)); else shown = -1; }
+  btn.addEventListener('click', () => { stand(!beside); if (CH[chNow].id === 'engine') lookFrom(shotOf(CH[chNow])); });
   const read = () => { const lev = +input.value; if (lev !== shown) show(lev); return E; };   // 레버를 읽는다. 바뀌었을 때만 다시 셈하고 조작판의 글을 고친다
   read();
   return {
-    enter() { input.value = input.defaultValue; read(); },
+    shot: () => beside ? BESIDE : undefined, enter() { input.value = input.defaultValue; stand(false); read(); }, leave() { stand(false); },
     // 팬은 끝까지 밀면 1초에 64바퀴를 돌지만, 화면에서는 그 빠르기를 그대로 그릴 수 없다 (날개 18장이 한 장면에 반 칸 넘게 돌면 멈추거나 거꾸로 도는 것처럼 보인다). 그 한계까지만 돌리고 진짜 숫자는 조작판에 적는다
-    drive(want) { want.fan = 3.6 * read().n; want.bob = 0; },
-    draw(w, dt, now) {
+    drive(want) { want.bob = 0; if (beside) { want.fan = 0; want.gear = 1; want.y = standY; } else want.fan = 3.6 * read().n; },
+    draw(on, dt, now) {
+      near = !on ? 0 : CALM ? +beside : clamp(near + (beside ? dt : -dt) / .9); const w = on * (1 - smooth(0, .8, near)), kid = on * smooth(.55, 1, near);   // 옆에 설 때는 단면을 먼저 닫고, 그다음에 아이가 나온다
+      kidG.visible = kid > 0; kidG.scale.setScalar(Math.max(.001, kid)); rule.show(kid); nKid.at(decoP.localToWorld(v1.copy(KID_AT)), kid, 0, -18); nTall.at(decoP.localToWorld(v1.copy(ENG_AT)), kid, 0, -18);
+      if (veiled !== (beside && on > .5)) { veiled = !veiled; veil.classList.toggle('on', veiled); } if (veiled) veil.style.height = NARROW() ? `${Math.round(seat.T + 44)}px` : '';   // 글 뒤로 몸통이 지나가므로 종이를 한 겹 깐다
       open = w > 0 ? smooth(0, .5, w) : 0; const k = smooth(.5, 1, w), see = k && k * smooth(.35, .7, -G.worldToLocal(v2.copy(camera.position)).normalize().x);   // 먼저 덮개 바깥에서 축까지 잘라 들어가고, 다 자른 다음에 단면 그림이 나타난다
       v1.set(1, 0, 0).transformDirection(body.matrixWorld); cut.setFromNormalAndCoplanarPoint(v1, body.localToWorld(v2.set(eng.position.x - (w > 0 ? FAR * (1 - open) : 1e4), 0, 0)));
       for (const m of faces) m.visible = k > 0; pylon.visible = !k; for (const m of mats) m.opacity = k; sheet.visible = k > 0; sheet.material.opacity = .93 * k; for (const L of LINES) L.show(k); for (const L of OVER) L.show(see); const nar = NARROW(), fine = HQ && !nar; vanes.show(fine ? k : 0); if (!fine) rotors.m.linewidth *= 1.4 / 1.8;
@@ -145,6 +156,6 @@ SCENES.engine = (() => {
       if (rise || was || tags !== count) { draft(); tags = count; lead.done(count); ends.done(count); }   // 층의 높이는 카메라를 따라 바뀌므로 그때마다 선도 다시 긋는다. 자리가 모자라면 축을 가리키는 이름표와 그 선을 뺀다
       STEPS.forEach((s, i) => s.n.at(G.localToWorld(v1.set(XD, topOf(i), s.z)), see, 0, -14));
     },
-    get state() { const lever = +input.value / 100, e = engineAt(lever); return { lever, n: e.n, thrust: e.thrust, share: e.share, rps: e.rpm1 / 60, mdot: e.mdot, cut: open }; },
+    get state() { const lever = +input.value / 100, e = engineAt(lever); return { lever, n: e.n, thrust: e.thrust, share: e.share, rps: e.rpm1 / 60, mdot: e.mdot, cut: open, beside: near }; },
   };
 })();
