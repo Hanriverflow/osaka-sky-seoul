@@ -1,5 +1,5 @@
 // 소스를 합쳐 페이지를 만든다:  node src/build.mjs [index.html 의 다른 출력 경로]
-//   index.html    ← src/ 의 번호 붙은 소스 + shell.html
+//   index.html    ← src/ 의 번호 붙은 소스 + 함께 쓰는 비행기 소스(SHARED) + shell.html
 //   plane3d.html  ← src/plane3d/ 의 번호 붙은 소스 + 그 폴더의 shell.html. index.html 과 같은 폴더에 만든다
 //   땅 사진은 map/ 폴더에 따로 있고, 여기서는 어떤 그림이 있는지 목록만 넣는다.
 //   site.json 에 공개 주소를 적으면 링크 미리보기 그림과, 파일로 열었을 때 땅 사진을 가져올 주소로 쓴다.
@@ -51,8 +51,11 @@ const fill = (s, mark, text) => {
   if (!s.includes(mark)) throw Error(`${mark} 자리가 없습니다`);
   return s.replace(mark, () => text);
 };
-const parts = fs.readdirSync(here).filter((f) => /^\d\d_.*\.js$/.test(f)).sort();
-let app = parts.map((f) => read(here, f).trim()).join('\n\n');
+const SHARED = ['06_parts.js', '06_plane.js']; // 비행기의 모양. 설명 페이지의 소스(plane3d/)를 그대로 쓴다
+const own = fs.readdirSync(here).filter((f) => /^\d\d_.*\.js$/.test(f)), twice = own.filter((f) => SHARED.includes(f));
+if (twice.length) throw Error(`plane3d/ 와 겹치는 소스가 있습니다: ${twice.join(', ')}`);
+const parts = [...own, ...SHARED].sort();
+let app = parts.map((f) => read(SHARED.includes(f) ? path.join(here, 'plane3d') : here, f).trim()).join('\n\n');
 app = fill(app, '/*BLUENOISE*/', read(here, 'bluenoise.b64').trim());
 app = fill(app, '/*MAP_LIST*/', JSON.stringify(list));
 app = fill(app, '/*SITE*/', site);

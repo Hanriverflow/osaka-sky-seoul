@@ -189,7 +189,7 @@ function renderCabin(cur) {
   cq.copy(plane.quaternion).invert();
   u.uW.value = s;
   tmpA.copy(camera.position).sub(plane.position).applyQuaternion(cq).multiplyScalar(1000);
-  u.uEye.value.set(tmpA.x * s, tmpA.y, tmpA.z);
+  u.uEye.value.set(tmpA.x * s, tmpA.y - SEAT.y + CAB_EYE.y, tmpA.z - SEAT.z + CAB_EYE.z);
   u.uPa.value = 2 * Math.tan(camera.fov * D2R / 2) / h;
   tmpA.copy(U.uSun.value).applyQuaternion(cq);
   u.uSb.value.set(tmpA.x * s, tmpA.y, tmpA.z);

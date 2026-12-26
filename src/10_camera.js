@@ -113,7 +113,7 @@ const SHOTS = [
     a: 1800,
     b: 1848,
     r: 3.6,
-    k: [{ p: [0, 4.9, 11.2], l: [0, 1.2, -26], f: 60 }, { p: [0, 4.9, 11.2], l: [0, 3.2, -30], f: 60 }],
+    k: [{ p: [0, 4.9, 9.4], l: [0, 1.2, -22.5], f: 60 }, { p: [0, 4.9, 9.4], l: [0, 3.2, -26.5], f: 60 }],
     c: [[
       1803,
       () =>
@@ -306,7 +306,7 @@ function aim(cam, o, cur, q, y, hd, Or) {
   cam.up.set(0, 1, 0);
   let near = .012;
   if (o.w) {
-    tmpA.set(o.w * (o.ex || 1.4), .47, 8.2 - (o.ez || 0)).multiplyScalar(.001).applyQuaternion(q);
+    tmpA.set(o.w * (o.ex || 1.4), SEAT.y, SEAT.z - (o.ez || 0)).multiplyScalar(.001).applyQuaternion(q);
     cam.position.set(px, y, pz).add(tmpA);
     const yaw = o.w * o.yaw * D2R, p = o.pit * D2R;
     tmpB.set(Math.sin(yaw) * Math.cos(p), Math.sin(p), -Math.cos(yaw) * Math.cos(p)).applyQuaternion(q).add(
@@ -335,17 +335,17 @@ function aim(cam, o, cur, q, y, hd, Or) {
     const h = hd * D2R,
       a = o.az * D2R,
       e = o.el * D2R,
-      d = o.d * .001,
+      d = o.d * PSC * .001,
       x = Math.sin(a) * Math.cos(e) * d,
       z = Math.cos(a) * Math.cos(e) * d,
       cx = px + Math.cos(h) * x - Math.sin(h) * z,
       cz = pz + Math.sin(h) * x + Math.cos(h) * z;
     cam.position.set(cx, Math.max(y + Math.sin(e) * d, groundAt(cx + Or.x, cz + Or.z) + .0034), cz);
-    cam.lookAt(px, y + (o.up || 0) * .001, pz);
+    cam.lookAt(px, y + (o.up || 0) * PSC * .001, pz);
     near = Math.max(.003, d * .09);
   }
   const f = fovOf(
-    o.zw ? clamp(2 * Math.atan(o.zw / cam.position.distanceTo(tmpA.set(px, y, pz))) * R2D, 7, 46) : o.f || 44,
+    o.zw ? clamp(2 * Math.atan(o.zw * PSC / cam.position.distanceTo(tmpA.set(px, y, pz))) * R2D, 7, 46) : o.f || 44,
   );
   if (cam.fov !== f || cam.near !== near) {
     cam.fov = f;
